@@ -5,7 +5,34 @@
  */
 export const CHANNEL_API_CODE = 'hbnni';
 
+export interface CustomFetchRequestInit {
+  method: string;
+  headers: Record<string, string>;
+  body?: string;
+  signal?: AbortSignal;
+}
+
+export interface CustomFetchResponse {
+  status: number;
+  statusText: string;
+  headers: { forEach(callback: (value: string, key: string) => void): void };
+  text(): Promise<string>;
+}
+
+export type CustomFetch = (
+  url: string,
+  init: CustomFetchRequestInit,
+) => Promise<CustomFetchResponse>;
+
 export interface RestClientOptions {
+  /**
+   * Optional fetch-compatible REST transport. Default: unset (axios).
+   * Pass native fetch or a wrapper, e.g. for a Cloudflare Workers service binding.
+   * Axios-only network options, adapters, agents and interceptors are ignored,
+   * except timeout, which uses AbortSignal.timeout() when supported.
+   */
+  customFetch?: CustomFetch;
+
   /** Your API key */
   apiKey?: string;
 

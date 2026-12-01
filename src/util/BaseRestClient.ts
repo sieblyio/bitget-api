@@ -6,6 +6,8 @@ import https from 'https';
 import { RestClientType } from '../types/shared.js';
 import {
   CHANNEL_API_CODE,
+  CustomFetch,
+  CustomFetchRequestInit,
   getRestBaseUrl,
   RestClientOptions,
   serializeParams,
@@ -77,8 +79,40 @@ if (ENABLE_HTTP_TRACE) {
   });
 }
 
+function assertFetchParamsSupported(
+  value: any,
+  seen = new WeakSet<object>(),
+): void {
+  if (value === null || typeof value !== 'object' || seen.has(value)) {
+    return;
+  }
+  if (
+    ArrayBuffer.isView(value) ||
+    [
+      '[object ArrayBuffer]',
+      '[object SharedArrayBuffer]',
+      '[object Blob]',
+      '[object File]',
+      '[object FormData]',
+    ].includes(Object.prototype.toString.call(value)) ||
+    typeof value.pipe === 'function' ||
+    typeof value.getReader === 'function' ||
+    typeof value[Symbol.asyncIterator] === 'function'
+  ) {
+    throw new Error(
+      'customFetch does not support binary/multipart request bodies; use the default axios transport for this endpoint',
+    );
+  }
+  seen.add(value);
+  for (const nestedValue of Object.values(value)) {
+    assertFetchParamsSupported(nestedValue, seen);
+  }
+}
+
 export default abstract class BaseRestClient {
   private options: RestClientOptions;
+
+  private customFetch: CustomFetch | undefined;
 
   private baseUrl: string;
 
@@ -102,12 +136,15 @@ export default abstract class BaseRestClient {
     restOptions: RestClientOptions = {},
     networkOptions: AxiosRequestConfig = {},
   ) {
+    // Keep the transport function out of legacy HTTP-error requestOptions.
+    const { customFetch, ...clientOptions } = restOptions;
+    this.customFetch = customFetch;
     this.options = {
       recvWindow: 5000,
       /** Throw errors if any request params are empty */
       strictParamValidation: false,
       encodeQueryStringValues: true,
-      ...restOptions,
+      ...clientOptions,
     };
 
     this.globalRequestOptions = {
@@ -134,7 +171,7 @@ export default abstract class BaseRestClient {
     // NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
     // as the 'https' module is excluded via webpack fallback configuration.
     // Browser connection pooling is handled automatically by the browser itself.
-    if (this.options.keepAlive) {
+    if (this.options.keepAlive && !this.customFetch) {
       // Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
       const existingHttpsAgent = this.globalRequestOptions.httpsAgent as
         | https.Agent
@@ -208,6 +245,11 @@ export default abstract class BaseRestClient {
     params?: any,
     isPublicApi?: boolean,
   ): Promise<any> {
+    if (this.customFetch) {
+      // Check nested values before signing or serialising can transform them.
+      assertFetchParamsSupported(params);
+    }
+
     // Sanity check to make sure it's only ever prefixed by one forward slash
     const requestUrl = [this.baseUrl, endpoint].join(
       endpoint.startsWith('/') ? '' : '/',
@@ -227,7 +269,11 @@ export default abstract class BaseRestClient {
     }
 
     // Dispatch request
-    return axios(options)
+    // Await fetch outside the parsing chain so caller-thrown errors stay intact.
+    const responsePromise = this.customFetch
+      ? Promise.resolve(await this.fetchRequest(options))
+      : axios(options);
+    return responsePromise
       .then((response) => {
         if (response.status == 200) {
           if (
@@ -241,6 +287,70 @@ export default abstract class BaseRestClient {
         throw { response };
       })
       .catch((e) => this.parseException(e));
+  }
+
+  private async fetchRequest(
+    options: AxiosRequestConfig,
+  ): Promise<
+    Pick<AxiosResponse, 'data' | 'status' | 'statusText' | 'headers'>
+  > {
+    const headers: Record<string, string> = {};
+    for (const [key, value] of Object.entries(options.headers || {})) {
+      if (value != null && value !== false) {
+        headers[key] = String(value);
+      }
+    }
+    if (!Object.keys(headers).some((key) => key.toLowerCase() === 'accept')) {
+      headers.Accept = 'application/json, text/plain, */*';
+    }
+
+    const init: CustomFetchRequestInit = {
+      method: options.method || 'GET',
+      headers,
+    };
+    if (options.data != null) {
+      init.body =
+        typeof options.data === 'string'
+          ? options.data
+          : JSON.stringify(options.data);
+    }
+    if (
+      options.timeout &&
+      typeof AbortSignal !== 'undefined' &&
+      typeof AbortSignal.timeout === 'function'
+    ) {
+      init.signal = AbortSignal.timeout(options.timeout);
+    }
+
+    const fetchFn = this.customFetch!;
+    const res = await fetchFn(
+      axios.getUri({ url: options.url, params: options.params }),
+      init,
+    );
+    const text = await res.text();
+    let responseData: unknown = text;
+    try {
+      responseData = JSON.parse(text);
+    } catch {
+      // Match axios: preserve responses that are not JSON.
+    }
+    const responseHeaders: Record<string, string> = {};
+    res.headers.forEach((value, key) => {
+      responseHeaders[key.toLowerCase()] = value;
+    });
+    const response = {
+      data: responseData,
+      status: res.status,
+      statusText: res.statusText,
+      headers: responseHeaders,
+    };
+    if (res.status < 200 || res.status >= 300) {
+      this.parseException({
+        response,
+        message: `Request failed with status code ${res.status}`,
+      });
+    }
+    return response;
   }
 
   /**
@@ -257,8 +367,18 @@ export default abstract class BaseRestClient {
         throw e.message;
       }
 
-      // request made but no response received
-      throw e;
+      // Exchange results and other non-axios values pass through untouched.
+      if (!axios.isAxiosError(e)) {
+        throw e;
+      }
+
+      // Retain useful diagnostics without the credential-bearing request/config.
+      throw Object.assign(new Error(e.message), {
+        code: e.code,
+        name: e.name,
+        stack: e.stack,
+        requestOptions: this.getDiagnosticRequestOptions(),
+      });
     }
 
     // The request was made and the server responded with a status code
@@ -277,6 +397,20 @@ export default abstract class BaseRestClient {
         apiPass: 'omittedFromError',
         apiSecret: 'omittedFromError',
       },
+    };
+  }
+
+  private getDiagnosticRequestOptions() {
+    // Exclude credentials, custom signers, URLs, headers, and unknown options.
+    return {
+      demoTrading: this.options.demoTrading,
+      recvWindow: this.options.recvWindow,
+      strictParamValidation: this.options.strictParamValidation,
+      encodeQueryStringValues: this.options.encodeQueryStringValues,
+      parseExceptions: this.options.parseExceptions,
+      keepAlive: this.options.keepAlive,
+      keepAliveMsecs: this.options.keepAliveMsecs,
+      timeout: this.globalRequestOptions.timeout,
     };
   }
 
@@ -402,7 +536,12 @@ export default abstract class BaseRestClient {
     isPublicApi?: boolean,
   ): Promise<AxiosRequestConfig> {
     const options: AxiosRequestConfig = {
-      ...this.globalRequestOptions,
+      ...(this.customFetch
+        ? {
+            timeout: this.globalRequestOptions.timeout,
+            headers: this.globalRequestOptions.headers,
+          }
+        : this.globalRequestOptions),
       url: url,
       method: method,
     };
