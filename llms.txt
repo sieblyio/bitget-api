@@ -80,6 +80,7 @@ examples/
     WS-API/
       ws-api-client-trade.ts
       ws-api-trade-raw.ts
+  bitget-examples-nodejs.md
   README.md
 src/
   constants/
@@ -3066,6 +3067,514 @@ File: tsconfig.linting.json
 }
 
 ================
+File: examples/bitget-examples-nodejs.md
+================
+# **Bitget API Examples** - Node.js, JavaScript & TypeScript SDK for Bitget V2 (Classic) and V3 (UTA) REST APIs & WebSockets
+
+This page collects short, copy-ready snippets for the most common Bitget tasks with the `bitget-api` SDK. Each snippet is a standalone ES module (`.mjs` or `.ts`), so you can paste it into a file and run it.
+
+For complete runnable scripts, see the [V2 - Classic](./V2%20-%20Classic/) and [V3 - UTA](./V3%20-%20UTA/) folders. For one example per endpoint, see [apidoc](./apidoc/). The full SDK guide is at [siebly.io/sdk/bitget/javascript](https://siebly.io/sdk/bitget/javascript) and the docs are at [sieblyio.github.io/docs/bitget](https://sieblyio.github.io/docs/bitget/).
+
+Bitget has switched off its V1 API. Any V1 URL (`/api/spot/v1/...`, `/api/mix/v1/...`) or V1 symbol (`BTCUSDT_SPBL`, `BTCUSDT_UMCBL`) now returns error `30032`. Use the V2 or V3 clients below, with plain symbols such as `BTCUSDT`.
+
+## Installation
+
+```bash
+npm install bitget-api
+# or
+yarn add bitget-api
+```
+
+## Which client do I need?
+
+| Account type | REST client | WebSocket client |
+| --- | --- | --- |
+| Classic account (V2 APIs) | `RestClientV2` | `WebsocketClientV2` |
+| Unified Trading Account (V3/UTA APIs) | `RestClientV3` | `WebsocketClientV3`, plus `WebsocketAPIClient` for orders over WebSocket |
+
+Public market data works on both without an API key. For account and trading calls, use the client that matches your account mode: once an account is upgraded to UTA, the V2 private endpoints stop working for it until you switch back to Classic.
+
+## Create a client
+
+### Public client (no key)
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+
+const time = await client.getServerTime();
+console.log('Bitget server time:', time.data.serverTime);
+```
+
+### Private client (API key, secret and passphrase)
+
+Bitget keys have three parts. The passphrase is the one you chose when creating the key, not your account password.
+
+```typescript
+import { RestClientV2, RestClientV3 } from 'bitget-api';
+
+const credentials = {
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+};
+
+// Classic account
+const classic = new RestClientV2(credentials);
+
+// Unified Trading Account
+const uta = new RestClientV3(credentials);
+
+const balances = await uta.getBalances();
+console.log(balances.data);
+```
+
+### Demo trading
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const demoClient = new RestClientV2({
+  apiKey: process.env.BITGET_DEMO_API_KEY!,
+  apiSecret: process.env.BITGET_DEMO_API_SECRET!,
+  apiPass: process.env.BITGET_DEMO_API_PASS!,
+  demoTrading: true,
+});
+
+const assets = await demoClient.getSpotAccountAssets();
+console.log(assets.data);
+```
+
+### CommonJS
+
+```javascript
+const { RestClientV2 } = require('bitget-api');
+
+async function main() {
+  const client = new RestClientV2();
+  const ticker = await client.getSpotTicker({ symbol: 'BTCUSDT' });
+  console.log('BTCUSDT last price:', ticker.data[0].lastPr);
+}
+
+main().catch(console.error);
+```
+
+## Spot market data (V2, no key)
+
+### Ticker and last price
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+
+// One symbol. Leave symbol out to get every spot ticker.
+const ticker = await client.getSpotTicker({ symbol: 'BTCUSDT' });
+const t = ticker.data[0];
+console.log(`BTCUSDT last ${t.lastPr}, bid ${t.bidPr}, ask ${t.askPr}`);
+```
+
+### Symbols and trading rules
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+
+const symbols = await client.getSpotSymbolInfo({ symbol: 'BTCUSDT' });
+const rules = symbols.data[0];
+console.log({
+  minTradeAmount: rules.minTradeAmount,
+  pricePrecision: rules.pricePrecision,
+  quantityPrecision: rules.quantityPrecision,
+  status: rules.status,
+});
+```
+
+### Order book
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+
+const book = await client.getSpotOrderBookDepth({
+  symbol: 'BTCUSDT',
+  type: 'step0',
+  limit: '5',
+});
+console.log('Best bid:', book.data.bids[0]);
+console.log('Best ask:', book.data.asks[0]);
+```
+
+### Candles
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+
+const candles = await client.getSpotCandles({
+  symbol: 'BTCUSDT',
+  granularity: '1h',
+  limit: '24',
+});
+
+// Each candle: [timestamp, open, high, low, close, baseVolume, usdtVolume, quoteVolume]
+for (const [ts, open, high, low, close] of candles.data) {
+  console.log(new Date(Number(ts)).toISOString(), open, high, low, close);
+}
+```
+
+### Recent trades
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+
+const trades = await client.getSpotRecentTrades({ symbol: 'BTCUSDT', limit: '5' });
+for (const trade of trades.data) {
+  console.log(trade.side, trade.price, trade.size);
+}
+```
+
+## Futures market data (V2, no key)
+
+V2 futures calls take a `productType`: `USDT-FUTURES`, `COIN-FUTURES` or `USDC-FUTURES`.
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+const productType = 'USDT-FUTURES';
+
+const [ticker, funding, openInterest, contract] = await Promise.all([
+  client.getFuturesTicker({ symbol: 'BTCUSDT', productType }),
+  client.getFuturesCurrentFundingRate({ symbol: 'BTCUSDT', productType }),
+  client.getFuturesOpenInterest({ symbol: 'BTCUSDT', productType }),
+  client.getFuturesContractConfig({ symbol: 'BTCUSDT', productType }),
+]);
+
+console.log('Last price:', ticker.data[0].lastPr);
+console.log('Funding rate:', funding.data[0].fundingRate);
+console.log('Open interest:', openInterest.data.openInterestList[0].size);
+console.log('Min order size:', contract.data[0].minTradeNum);
+```
+
+### Futures candles
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+
+const candles = await client.getFuturesCandles({
+  symbol: 'BTCUSDT',
+  productType: 'USDT-FUTURES',
+  granularity: '15m',
+  limit: '10',
+});
+console.log(candles.data.length, 'candles, latest close:', candles.data.at(-1)?.[4]);
+```
+
+## Market data on V3 / UTA (no key)
+
+V3 calls take a `category`: `SPOT`, `USDT-FUTURES`, `COIN-FUTURES` or `USDC-FUTURES`.
+
+```typescript
+import { RestClientV3 } from 'bitget-api';
+
+const client = new RestClientV3();
+
+const [instruments, tickers, book, candles] = await Promise.all([
+  client.getInstruments({ category: 'SPOT', symbol: 'BTCUSDT' }),
+  client.getTickers({ category: 'USDT-FUTURES', symbol: 'BTCUSDT' }),
+  client.getOrderBook({ category: 'SPOT', symbol: 'BTCUSDT', limit: '5' }),
+  client.getCandles({ category: 'SPOT', symbol: 'BTCUSDT', interval: '1m', limit: '5' }),
+]);
+
+console.log('Instrument:', instruments.data[0]);
+console.log('Futures last price:', tickers.data[0]);
+console.log('Best bid/ask:', book.data.b[0], book.data.a[0]);
+console.log('Candles:', candles.data.length);
+```
+
+## Spot trading (V2 Classic account)
+
+### Balances
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+const assets = await client.getSpotAccountAssets();
+for (const asset of assets.data) {
+  if (Number(asset.available) > 0) {
+    console.log(asset.coin, 'available', asset.available, 'frozen', asset.frozen);
+  }
+}
+```
+
+### Limit order, then cancel it
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+const order = await client.spotSubmitOrder({
+  symbol: 'BTCUSDT',
+  side: 'buy',
+  orderType: 'limit',
+  force: 'post_only',
+  price: '20000',
+  size: '0.0001',
+  clientOid: `my-order-${Date.now()}`,
+});
+console.log('Order id:', order.data.orderId);
+
+const open = await client.getSpotOpenOrders({ symbol: 'BTCUSDT' });
+console.log('Open orders:', open.data.length);
+
+await client.spotCancelOrder({ symbol: 'BTCUSDT', orderId: order.data.orderId });
+```
+
+### Market order
+
+For a spot market buy, `size` is the amount of the quote coin to spend (USDT here). For a market sell it is the amount of the base coin.
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+const result = await client.spotSubmitOrder({
+  symbol: 'BTCUSDT',
+  side: 'buy',
+  orderType: 'market',
+  force: 'gtc',
+  size: '10', // spend 10 USDT
+});
+console.log(result.data);
+```
+
+### Order status and fills
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+const orderId = process.env.ORDER_ID!;
+
+const status = await client.getSpotOrder({ orderId });
+console.log('Status:', status.data[0]?.status);
+
+const fills = await client.getSpotFills({ symbol: 'BTCUSDT', limit: '10' });
+console.log('Recent fills:', fills.data);
+```
+
+## Futures trading (V2 Classic account)
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+const productType = 'USDT-FUTURES';
+const marginCoin = 'USDT';
+
+await client.setFuturesLeverage({ symbol: 'BTCUSDT', productType, marginCoin, leverage: '5' });
+
+const order = await client.futuresSubmitOrder({
+  symbol: 'BTCUSDT',
+  productType,
+  marginCoin,
+  marginMode: 'crossed',
+  side: 'buy',
+  tradeSide: 'open', // only used in hedge mode, ignored in one-way mode
+  orderType: 'limit',
+  force: 'post_only',
+  price: '20000',
+  size: '0.001',
+});
+console.log('Order id:', order.data.orderId);
+
+const positions = await client.getFuturesPositions({ productType, marginCoin });
+console.log('Positions:', positions.data);
+
+await client.futuresCancelOrder({ symbol: 'BTCUSDT', productType, orderId: order.data.orderId });
+```
+
+## Trading on V3 / UTA
+
+```typescript
+import { RestClientV3 } from 'bitget-api';
+
+const client = new RestClientV3({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+const order = await client.submitNewOrder({
+  category: 'SPOT',
+  symbol: 'BTCUSDT',
+  side: 'buy',
+  orderType: 'limit',
+  timeInForce: 'post_only',
+  price: '20000',
+  qty: '0.0001',
+  clientOid: `uta-${Date.now()}`,
+});
+console.log('Order id:', order.data.orderId);
+
+const open = await client.getUnfilledOrders({ category: 'SPOT', symbol: 'BTCUSDT' });
+console.log('Open orders:', open.data);
+
+await client.cancelOrder({ category: 'SPOT', orderId: order.data.orderId });
+
+const positions = await client.getCurrentPosition({ category: 'USDT-FUTURES' });
+console.log('Futures positions:', positions.data);
+```
+
+## WebSockets
+
+The WebSocket clients connect when you first subscribe, send heartbeats, reconnect and resubscribe on their own. Listen for `update` to get data.
+
+### Public streams (V2)
+
+```typescript
+import { WebsocketClientV2 } from 'bitget-api';
+
+const ws = new WebsocketClientV2();
+
+ws.on('update', (event) => console.log(event.arg, event.data));
+ws.on('response', (event) => console.log('response', event));
+ws.on('reconnected', (event) => console.log('reconnected', event.wsKey));
+ws.on('exception', (event) => console.error('exception', event));
+
+ws.subscribeTopic('SPOT', 'ticker', 'BTCUSDT');
+ws.subscribeTopic('SPOT', 'books5', 'BTCUSDT');
+ws.subscribeTopic('USDT-FUTURES', 'ticker', 'BTCUSDT');
+```
+
+### Private streams (V2)
+
+```typescript
+import { WebsocketClientV2 } from 'bitget-api';
+
+const ws = new WebsocketClientV2({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+ws.on('authenticated', (event) => console.log('authenticated', event.wsKey));
+ws.on('update', (event) => console.log(event.arg, event.data));
+ws.on('exception', (event) => console.error('exception', event));
+
+ws.subscribeTopic('SPOT', 'account');
+ws.subscribeTopic('SPOT', 'orders', 'BTCUSDT');
+ws.subscribeTopic('USDT-FUTURES', 'positions');
+```
+
+### Public and private streams (V3 / UTA)
+
+```typescript
+import { WebsocketClientV3, WS_KEY_MAP } from 'bitget-api';
+
+const ws = new WebsocketClientV3({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+ws.on('update', (event) => console.log(event));
+ws.on('exception', (event) => console.error('exception', event));
+
+ws.subscribe(
+  [
+    { topic: 'ticker', payload: { instType: 'spot', symbol: 'BTCUSDT' } },
+    { topic: 'ticker', payload: { instType: 'usdt-futures', symbol: 'BTCUSDT' } },
+  ],
+  WS_KEY_MAP.v3Public,
+);
+
+ws.subscribe({ topic: 'order', payload: { instType: 'UTA' } }, WS_KEY_MAP.v3Private);
+```
+
+### Orders over WebSocket (V3 / UTA)
+
+`WebsocketAPIClient` works like a REST client but sends requests over a persisted, authenticated WebSocket.
+
+```typescript
+import { WebsocketAPIClient } from 'bitget-api';
+
+const wsApi = new WebsocketAPIClient({
+  apiKey: process.env.BITGET_API_KEY!,
+  apiSecret: process.env.BITGET_API_SECRET!,
+  apiPass: process.env.BITGET_API_PASS!,
+});
+
+const placed = await wsApi.submitNewOrder('spot', {
+  symbol: 'BTCUSDT',
+  side: 'buy',
+  orderType: 'limit',
+  timeInForce: 'post_only',
+  price: '20000',
+  qty: '0.0001',
+});
+console.log(placed);
+```
+
+## Error handling
+
+Failed requests reject with the parsed Bitget response, so you can read Bitget's own `code` and `msg`.
+
+```typescript
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2();
+
+try {
+  await client.getSpotTicker({ symbol: 'NOTAREALPAIR' });
+} catch (e) {
+  const err = e as { code?: number; body?: { code?: string; msg?: string } };
+  console.error('HTTP', err.code, 'Bitget code', err.body?.code, err.body?.msg);
+}
+```
+
+## More
+
+- SDK guide: [siebly.io/sdk/bitget/javascript](https://siebly.io/sdk/bitget/javascript)
+- Docs: [sieblyio.github.io/docs/bitget](https://sieblyio.github.io/docs/bitget/)
+- Bitget API reference: [bitget.com/docs/uta/Introduction](https://www.bitget.com/docs/uta/Introduction)
+
+================
 File: src/constants/enum.ts
 ================
 /** Parameter verification exception margin mode == FIXED */
@@ -3903,6 +4412,133 @@ export interface GetNeutralGridBotDetailRequestV3 {
 export interface GetNeutralGridBotOrderDetailsRequestV3 {
   category: NeutralGridCategoryV3 | GridCategoryV3;
   botId: string;
+}
+
+================
+File: src/types/request/v3/loan.ts
+================
+export interface GetTransferedRequestV3 {
+  userId?: string;
+  coin: string;
+}
+⋮----
+export interface GetSymbolsRequestV3 {
+  productId: string;
+}
+⋮----
+export interface GetRepaidHistoryRequestV3 {
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+}
+⋮----
+export interface GetProductInfosRequestV3 {
+  productId: string;
+  clientType?: 'Hedge' | 'HFT';
+}
+⋮----
+export interface GetLoanOrderRequestV3 {
+  orderId?: string;
+  startTime?: string;
+  endTime?: string;
+}
+⋮----
+export interface GetEnsureCoinsRequestV3 {
+  productId: string;
+}
+⋮----
+export interface BindUidRequestV3 {
+  riskUnitId?: string;
+  uid: string;
+  operate: 'bind' | 'unbind';
+}
+⋮----
+export interface GetLTVConvertRequestV3 {
+  riskUnitId?: string;
+}
+⋮----
+/* Unified Account Staking & Lending (Crypto Loans) - /api/v3/loan/* */
+⋮----
+export interface GetLoanCoinsRequestV3 {
+  coin?: string;
+}
+⋮----
+export interface GetLoanInterestRequestV3 {
+  loanCoin: string;
+  pledgeCoin: string;
+  daily: 'SEVEN' | 'THIRTY' | 'FLEXIBLE';
+  pledgeAmount: string;
+}
+⋮----
+export interface LoanBorrowRequestV3 {
+  loanCoin: string;
+  pledgeCoin: string;
+  daily: 'SEVEN' | 'THIRTY' | 'FLEXIBLE';
+  pledgeAmount?: string;
+  loanAmount?: string;
+}
+⋮----
+export interface GetLoanBorrowOngoingRequestV3 {
+  orderId?: string;
+  loanCoin?: string;
+  pledgeCoin?: string;
+}
+⋮----
+export interface GetLoanBorrowHistoryRequestV3 {
+  orderId?: string;
+  loanCoin?: string;
+  pledgeCoin?: string;
+  status?: 'ROLLBACK' | 'FORCE' | 'REPAY';
+  startTime: string;
+  endTime: string;
+  pageNum?: string;
+  pageSize?: string;
+}
+⋮----
+export interface LoanRepayRequestV3 {
+  orderId: string;
+  method: 'borrowed_coin' | 'collateral';
+  repayAll: 'yes' | 'no';
+  amount?: string;
+  repayUnlock?: 'yes' | 'no';
+}
+⋮----
+export interface GetLoanRepayHistoryRequestV3 {
+  orderId?: string;
+  loanCoin?: string;
+  pledgeCoin?: string;
+  startTime: string;
+  endTime: string;
+  pageNum?: string;
+  pageSize?: string;
+}
+⋮----
+export interface LoanRevisePledgeRequestV3 {
+  orderId: string;
+  amount: string;
+  pledgeCoin: string;
+  reviseType?: 'OUT' | 'IN';
+}
+⋮----
+export interface GetLoanPledgeRateHistoryRequestV3 {
+  orderId?: string;
+  reviseSide?: 'down' | 'up';
+  pledgeCoin?: string;
+  startTime: string;
+  endTime: string;
+  pageNum?: string;
+  pageSize?: string;
+}
+⋮----
+export interface GetLoanReducesRequestV3 {
+  orderId?: string;
+  loanCoin?: string;
+  pledgeCoin?: string;
+  status?: 'COMPLETE' | 'WAIT';
+  startTime: string;
+  endTime: string;
+  pageNum?: string;
+  pageSize?: string;
 }
 
 ================
@@ -5294,6 +5930,261 @@ export interface NeutralGridBotDetailV3 {
   oneGridMinProfit?: string;
   oneGridMaxProfit?: string;
   autoTransferProfits?: string;
+}
+
+================
+File: src/types/response/v3/loan.ts
+================
+export interface LoanTransfersV3 {
+  coin: string;
+  transfered: string;
+  userId: string;
+}
+⋮----
+export interface LoanSymbolSettingV3 {
+  symbol: string;
+  leverage: string;
+}
+⋮----
+export interface LoanSymbolsV3 {
+  productId: string;
+  spotSymbols: string[];
+  marginLeverage: string;
+  usdtContractLeverage: string;
+  coinContractLeverage: string;
+  usdcContractLeverage: string;
+  usdtContractSymbols: LoanSymbolSettingV3[];
+  coinContractSymbols: LoanSymbolSettingV3[];
+  usdcContractSymbols: LoanSymbolSettingV3[];
+}
+⋮----
+export interface RepaidHistoryItemV3 {
+  repayOrderId: string;
+  businessType: 'normal' | 'liquidation';
+  repayType: 'all' | 'part';
+  repaidTime: string;
+  coin: string;
+  repayAmount: string;
+  repayInterest: string;
+}
+⋮----
+export interface LoanProductInfoV3 {
+  productId: string;
+  leverage: string;
+  supportUsdtContract: 'YES' | 'NO';
+  supportCoinContract: 'YES' | 'NO';
+  supportUsdcContract: 'YES' | 'NO';
+  transferLine: string;
+  spotBuyLine: string;
+  usdtContractOpenLine: string;
+  coinContractOpenLine: string;
+  usdcContractOpenLine: string;
+  liquidationLine: string;
+  stopLiquidationLine: string;
+  /** Delta exceed threshold. Hedge only */
+  deltaThreshold?: string;
+  /** Position leverage ratio threshold. Hedge only */
+  leverageThreshold?: string;
+}
+⋮----
+/** Delta exceed threshold. Hedge only */
+⋮----
+/** Position leverage ratio threshold. Hedge only */
+⋮----
+export interface LoanOrderV3 {
+  orderId: string;
+  orderProductId: string;
+  uid: string;
+  loanTime: string;
+  loanCoin: string;
+  loanAmount: string;
+  unpaidAmount: string;
+  unpaidInterest: string;
+  repaidAmount: string;
+  repaidInterest: string;
+  reserve: string;
+  status: 'not_paid_off' | 'paid_off';
+}
+⋮----
+/** Tiered conversion rate item (when Tiered Discount Rate Model is enabled) */
+export interface ConvertRatioListItemV3 {
+  ladder: string;
+  convertRatio: string;
+}
+⋮----
+export interface CoinInfoV3 {
+  coin: string;
+  convertRatio: string;
+  maxConvertValue: string;
+  /** Tiered conversion rate (when margin mode is Tiered Discount Rate Model) */
+  convertRatioList?: ConvertRatioListItemV3[];
+}
+⋮----
+/** Tiered conversion rate (when margin mode is Tiered Discount Rate Model) */
+⋮----
+export interface BindUidResponseV3 {
+  riskUnitId: string;
+  uid: string;
+  operate: 'bind' | 'unbind';
+}
+⋮----
+export interface UnpaidInfoV3 {
+  coin: string;
+  unpaidQty: string;
+  unpaidInterest: string;
+}
+⋮----
+export interface BalanceInfoV3 {
+  coin: string;
+  price: string;
+  amount: string;
+  convertedUsdtAmount: string;
+}
+⋮----
+export interface LTVConvertResponseV3 {
+  ltv: string;
+  /** Current risk unit delta. Hedge only; empty for HFT */
+  delta: string;
+  /** Current position leverage ratio. Hedge only; empty for HFT */
+  leverageRatio: string;
+  subAccountUids: string[];
+  unpaidUsdtAmount: string;
+  usdtBalance: string;
+  unpaidInfo: UnpaidInfoV3[];
+  balanceInfo: BalanceInfoV3[];
+}
+⋮----
+/** Current risk unit delta. Hedge only; empty for HFT */
+⋮----
+/** Current position leverage ratio. Hedge only; empty for HFT */
+⋮----
+/* Unified Account Staking & Lending (Crypto Loans) - /api/v3/loan/* */
+⋮----
+export interface LoanCoinInfoV3 {
+  coin: string;
+  hourRateFlexible: string;
+  rateFlexible: string;
+  hourRate7D: string;
+  rate7D: string;
+  hourRate30D: string;
+  rate30D: string;
+  minBorrowAmount: string;
+  maxBorrowAmount: string;
+  minBorrowLimit: string;
+  maxBorrowLimit: string;
+}
+⋮----
+export interface LoanPledgeInfoV3 {
+  coin: string;
+  initRate: string;
+  supRate: string;
+  forceRate: string;
+  minPledgeAmount: string;
+  maxPledgeAmount: string;
+}
+⋮----
+export interface GetLoanCoinsResponseV3 {
+  loanInfos: LoanCoinInfoV3[];
+  pledgeInfos: LoanPledgeInfoV3[];
+}
+⋮----
+export interface GetLoanInterestResponseV3 {
+  hourInterest: string;
+  loanAmount: string;
+}
+⋮----
+export interface LoanBorrowResponseV3 {
+  orderId: string;
+}
+⋮----
+export interface LoanBorrowOngoingItemV3 {
+  orderId: string;
+  loanCoin: string;
+  loanAmount: string;
+  interestAmount: string;
+  hourInterestRate: string;
+  pledgeCoin: string;
+  pledgeAmount: string;
+  pledgeRate: string;
+  supRate: string;
+  forceRate: string;
+  borrowTime: string;
+  expireTime: string;
+}
+⋮----
+export interface LoanBorrowHistoryItemV3 {
+  orderId: string;
+  loanCoin: string;
+  pledgeCoin: string;
+  initPledgeAmount: string;
+  initLoanAmount: string;
+  hourRate: string;
+  daily: string;
+  borrowTime: string;
+  status: string;
+}
+⋮----
+export interface LoanRepayResponseV3 {
+  loanCoin: string;
+  pledgeCoin: string;
+  repayAmount: string;
+  payInterest: string;
+  repayLoanAmount: string;
+  repayUnlockAmount: string;
+}
+⋮----
+export interface LoanRepayHistoryItemV3 {
+  orderId: string;
+  loanCoin: string;
+  pledgeCoin: string;
+  repayAmount: string;
+  payInterest: string;
+  repayLoanAmount: string;
+  repayUnlockAmount: string;
+  repayTime: string;
+}
+⋮----
+export interface LoanRevisePledgeResponseV3 {
+  loanCoin: string;
+  pledgeCoin: string;
+  afterPledgeRate: string;
+}
+⋮----
+export interface LoanPledgeRateHistoryItemV3 {
+  loanCoin: string;
+  pledgeCoin: string;
+  orderId: string;
+  reviseTime: string;
+  reviseSide: string;
+  reviseAmount: string;
+  afterPledgeRate: string;
+  beforePledgeRate: string;
+}
+⋮----
+export interface LoanDebtInfoV3 {
+  coin: string;
+  amount: string;
+  amountUsdt: string;
+}
+⋮----
+export interface GetLoanDebtsResponseV3 {
+  pledgeInfos: LoanDebtInfoV3[];
+  loanInfos: LoanDebtInfoV3[];
+}
+⋮----
+export interface LoanReduceItemV3 {
+  orderId: string;
+  loanCoin: string;
+  pledgeCoin: string;
+  reduceTime: string;
+  pledgeRate: string;
+  pledgePrice: string;
+  status: string;
+  pledgeAmount: string;
+  reduceFee: string;
+  residueAmount: string;
+  runlockAmount: string;
+  repayLoanAmount: string;
 }
 
 ================
@@ -6729,133 +7620,6 @@ export interface GetCfdFinancialRecordsRequestV3 {
 ⋮----
 export interface GetCfdInstrumentsRequestV3 {
   symbol?: string;
-}
-
-================
-File: src/types/request/v3/loan.ts
-================
-export interface GetTransferedRequestV3 {
-  userId?: string;
-  coin: string;
-}
-⋮----
-export interface GetSymbolsRequestV3 {
-  productId: string;
-}
-⋮----
-export interface GetRepaidHistoryRequestV3 {
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-}
-⋮----
-export interface GetProductInfosRequestV3 {
-  productId: string;
-  clientType?: 'Hedge' | 'HFT';
-}
-⋮----
-export interface GetLoanOrderRequestV3 {
-  orderId?: string;
-  startTime?: string;
-  endTime?: string;
-}
-⋮----
-export interface GetEnsureCoinsRequestV3 {
-  productId: string;
-}
-⋮----
-export interface BindUidRequestV3 {
-  riskUnitId?: string;
-  uid: string;
-  operate: 'bind' | 'unbind';
-}
-⋮----
-export interface GetLTVConvertRequestV3 {
-  riskUnitId?: string;
-}
-⋮----
-/* Unified Account Staking & Lending (Crypto Loans) - /api/v3/loan/* */
-⋮----
-export interface GetLoanCoinsRequestV3 {
-  coin?: string;
-}
-⋮----
-export interface GetLoanInterestRequestV3 {
-  loanCoin: string;
-  pledgeCoin: string;
-  daily: 'SEVEN' | 'THIRTY' | 'FLEXIBLE';
-  pledgeAmount: string;
-}
-⋮----
-export interface LoanBorrowRequestV3 {
-  loanCoin: string;
-  pledgeCoin: string;
-  daily: 'SEVEN' | 'THIRTY' | 'FLEXIBLE';
-  pledgeAmount?: string;
-  loanAmount?: string;
-}
-⋮----
-export interface GetLoanBorrowOngoingRequestV3 {
-  orderId?: string;
-  loanCoin?: string;
-  pledgeCoin?: string;
-}
-⋮----
-export interface GetLoanBorrowHistoryRequestV3 {
-  orderId?: string;
-  loanCoin?: string;
-  pledgeCoin?: string;
-  status?: 'ROLLBACK' | 'FORCE' | 'REPAY';
-  startTime: string;
-  endTime: string;
-  pageNum?: string;
-  pageSize?: string;
-}
-⋮----
-export interface LoanRepayRequestV3 {
-  orderId: string;
-  method: 'borrowed_coin' | 'collateral';
-  repayAll: 'yes' | 'no';
-  amount?: string;
-  repayUnlock?: 'yes' | 'no';
-}
-⋮----
-export interface GetLoanRepayHistoryRequestV3 {
-  orderId?: string;
-  loanCoin?: string;
-  pledgeCoin?: string;
-  startTime: string;
-  endTime: string;
-  pageNum?: string;
-  pageSize?: string;
-}
-⋮----
-export interface LoanRevisePledgeRequestV3 {
-  orderId: string;
-  amount: string;
-  pledgeCoin: string;
-  reviseType?: 'OUT' | 'IN';
-}
-⋮----
-export interface GetLoanPledgeRateHistoryRequestV3 {
-  orderId?: string;
-  reviseSide?: 'down' | 'up';
-  pledgeCoin?: string;
-  startTime: string;
-  endTime: string;
-  pageNum?: string;
-  pageSize?: string;
-}
-⋮----
-export interface GetLoanReducesRequestV3 {
-  orderId?: string;
-  loanCoin?: string;
-  pledgeCoin?: string;
-  status?: 'COMPLETE' | 'WAIT';
-  startTime: string;
-  endTime: string;
-  pageNum?: string;
-  pageSize?: string;
 }
 
 ================
@@ -8756,261 +9520,6 @@ export interface BrokerRebateInfoV3 {
   userLevel: string;
   clientSpotRebateRatio: string;
   clientFuturesRebateRatio: string;
-}
-
-================
-File: src/types/response/v3/loan.ts
-================
-export interface LoanTransfersV3 {
-  coin: string;
-  transfered: string;
-  userId: string;
-}
-⋮----
-export interface LoanSymbolSettingV3 {
-  symbol: string;
-  leverage: string;
-}
-⋮----
-export interface LoanSymbolsV3 {
-  productId: string;
-  spotSymbols: string[];
-  marginLeverage: string;
-  usdtContractLeverage: string;
-  coinContractLeverage: string;
-  usdcContractLeverage: string;
-  usdtContractSymbols: LoanSymbolSettingV3[];
-  coinContractSymbols: LoanSymbolSettingV3[];
-  usdcContractSymbols: LoanSymbolSettingV3[];
-}
-⋮----
-export interface RepaidHistoryItemV3 {
-  repayOrderId: string;
-  businessType: 'normal' | 'liquidation';
-  repayType: 'all' | 'part';
-  repaidTime: string;
-  coin: string;
-  repayAmount: string;
-  repayInterest: string;
-}
-⋮----
-export interface LoanProductInfoV3 {
-  productId: string;
-  leverage: string;
-  supportUsdtContract: 'YES' | 'NO';
-  supportCoinContract: 'YES' | 'NO';
-  supportUsdcContract: 'YES' | 'NO';
-  transferLine: string;
-  spotBuyLine: string;
-  usdtContractOpenLine: string;
-  coinContractOpenLine: string;
-  usdcContractOpenLine: string;
-  liquidationLine: string;
-  stopLiquidationLine: string;
-  /** Delta exceed threshold. Hedge only */
-  deltaThreshold?: string;
-  /** Position leverage ratio threshold. Hedge only */
-  leverageThreshold?: string;
-}
-⋮----
-/** Delta exceed threshold. Hedge only */
-⋮----
-/** Position leverage ratio threshold. Hedge only */
-⋮----
-export interface LoanOrderV3 {
-  orderId: string;
-  orderProductId: string;
-  uid: string;
-  loanTime: string;
-  loanCoin: string;
-  loanAmount: string;
-  unpaidAmount: string;
-  unpaidInterest: string;
-  repaidAmount: string;
-  repaidInterest: string;
-  reserve: string;
-  status: 'not_paid_off' | 'paid_off';
-}
-⋮----
-/** Tiered conversion rate item (when Tiered Discount Rate Model is enabled) */
-export interface ConvertRatioListItemV3 {
-  ladder: string;
-  convertRatio: string;
-}
-⋮----
-export interface CoinInfoV3 {
-  coin: string;
-  convertRatio: string;
-  maxConvertValue: string;
-  /** Tiered conversion rate (when margin mode is Tiered Discount Rate Model) */
-  convertRatioList?: ConvertRatioListItemV3[];
-}
-⋮----
-/** Tiered conversion rate (when margin mode is Tiered Discount Rate Model) */
-⋮----
-export interface BindUidResponseV3 {
-  riskUnitId: string;
-  uid: string;
-  operate: 'bind' | 'unbind';
-}
-⋮----
-export interface UnpaidInfoV3 {
-  coin: string;
-  unpaidQty: string;
-  unpaidInterest: string;
-}
-⋮----
-export interface BalanceInfoV3 {
-  coin: string;
-  price: string;
-  amount: string;
-  convertedUsdtAmount: string;
-}
-⋮----
-export interface LTVConvertResponseV3 {
-  ltv: string;
-  /** Current risk unit delta. Hedge only; empty for HFT */
-  delta: string;
-  /** Current position leverage ratio. Hedge only; empty for HFT */
-  leverageRatio: string;
-  subAccountUids: string[];
-  unpaidUsdtAmount: string;
-  usdtBalance: string;
-  unpaidInfo: UnpaidInfoV3[];
-  balanceInfo: BalanceInfoV3[];
-}
-⋮----
-/** Current risk unit delta. Hedge only; empty for HFT */
-⋮----
-/** Current position leverage ratio. Hedge only; empty for HFT */
-⋮----
-/* Unified Account Staking & Lending (Crypto Loans) - /api/v3/loan/* */
-⋮----
-export interface LoanCoinInfoV3 {
-  coin: string;
-  hourRateFlexible: string;
-  rateFlexible: string;
-  hourRate7D: string;
-  rate7D: string;
-  hourRate30D: string;
-  rate30D: string;
-  minBorrowAmount: string;
-  maxBorrowAmount: string;
-  minBorrowLimit: string;
-  maxBorrowLimit: string;
-}
-⋮----
-export interface LoanPledgeInfoV3 {
-  coin: string;
-  initRate: string;
-  supRate: string;
-  forceRate: string;
-  minPledgeAmount: string;
-  maxPledgeAmount: string;
-}
-⋮----
-export interface GetLoanCoinsResponseV3 {
-  loanInfos: LoanCoinInfoV3[];
-  pledgeInfos: LoanPledgeInfoV3[];
-}
-⋮----
-export interface GetLoanInterestResponseV3 {
-  hourInterest: string;
-  loanAmount: string;
-}
-⋮----
-export interface LoanBorrowResponseV3 {
-  orderId: string;
-}
-⋮----
-export interface LoanBorrowOngoingItemV3 {
-  orderId: string;
-  loanCoin: string;
-  loanAmount: string;
-  interestAmount: string;
-  hourInterestRate: string;
-  pledgeCoin: string;
-  pledgeAmount: string;
-  pledgeRate: string;
-  supRate: string;
-  forceRate: string;
-  borrowTime: string;
-  expireTime: string;
-}
-⋮----
-export interface LoanBorrowHistoryItemV3 {
-  orderId: string;
-  loanCoin: string;
-  pledgeCoin: string;
-  initPledgeAmount: string;
-  initLoanAmount: string;
-  hourRate: string;
-  daily: string;
-  borrowTime: string;
-  status: string;
-}
-⋮----
-export interface LoanRepayResponseV3 {
-  loanCoin: string;
-  pledgeCoin: string;
-  repayAmount: string;
-  payInterest: string;
-  repayLoanAmount: string;
-  repayUnlockAmount: string;
-}
-⋮----
-export interface LoanRepayHistoryItemV3 {
-  orderId: string;
-  loanCoin: string;
-  pledgeCoin: string;
-  repayAmount: string;
-  payInterest: string;
-  repayLoanAmount: string;
-  repayUnlockAmount: string;
-  repayTime: string;
-}
-⋮----
-export interface LoanRevisePledgeResponseV3 {
-  loanCoin: string;
-  pledgeCoin: string;
-  afterPledgeRate: string;
-}
-⋮----
-export interface LoanPledgeRateHistoryItemV3 {
-  loanCoin: string;
-  pledgeCoin: string;
-  orderId: string;
-  reviseTime: string;
-  reviseSide: string;
-  reviseAmount: string;
-  afterPledgeRate: string;
-  beforePledgeRate: string;
-}
-⋮----
-export interface LoanDebtInfoV3 {
-  coin: string;
-  amount: string;
-  amountUsdt: string;
-}
-⋮----
-export interface GetLoanDebtsResponseV3 {
-  pledgeInfos: LoanDebtInfoV3[];
-  loanInfos: LoanDebtInfoV3[];
-}
-⋮----
-export interface LoanReduceItemV3 {
-  orderId: string;
-  loanCoin: string;
-  pledgeCoin: string;
-  reduceTime: string;
-  pledgeRate: string;
-  pledgePrice: string;
-  status: string;
-  pledgeAmount: string;
-  reduceFee: string;
-  residueAmount: string;
-  runlockAmount: string;
-  repayLoanAmount: string;
 }
 
 ================
@@ -11711,6 +12220,565 @@ export interface GetCopyFuturesTpSlOrderHistoryRequestV3 {
 }
 
 ================
+File: src/websocket-client-v3.ts
+================
+import {
+  WsAPIOperationResponseMap,
+  WSAPIRequestBitgetV3,
+  WSAPIRequestFlags,
+  WsAPITopicRequestParamMap,
+  WsAPIWsKeyTopicMap,
+  WSOperation,
+  WSOperationLoginParams,
+  WsRequestOperationBitget,
+} from './types/websockets/ws-api.js';
+import { MessageEventLike } from './types/websockets/ws-events.js';
+import {
+  BitgetInstTypeV3,
+  WsKey,
+  WsTopicV3,
+} from './types/websockets/ws-general.js';
+import {
+  BaseWebsocketClient,
+  EmittableEvent,
+  MidflightWsRequestEvent,
+} from './util/BaseWSClient.js';
+import { CHANNEL_API_CODE, isWsPong } from './util/requestUtils.js';
+import { isWSAPIResponse } from './util/type-guards.js';
+import { SignAlgorithm, signMessage } from './util/webCryptoAPI.js';
+import {
+  getMaxTopicsPerSubscribeEvent,
+  getNormalisedTopicRequests,
+  getPromiseRefForWSAPIRequest,
+  getWsUrl,
+  WS_AUTH_ON_CONNECT_KEYS,
+  WS_KEY_MAP,
+  WS_LOGGER_CATEGORY,
+  WsTopicRequest,
+} from './util/websocket-util.js';
+import { WSConnectedResult } from './util/WsStore.types.js';
+⋮----
+/**
+ * WebSocket client dedicated to the unified account (V3) WebSockets.
+ *
+ * Your Bitget account needs to be upgraded to unified account mode, to use the account-level WebSocket topics.
+ */
+export class WebsocketClientV3 extends BaseWebsocketClient<
+⋮----
+WsRequestOperationBitget<object> // subscribe requests have an "args" parameter with an object within
+⋮----
+/**
+   * Request connection of all dependent (public & private) websockets, instead of waiting for automatic connection by library
+   */
+public connectAll(): Promise<WSConnectedResult | undefined>[]
+⋮----
+/**
+   * Ensures the WS API connection is active and ready.
+   *
+   * You do not need to call this, but if you call this before making any WS API requests,
+   * it can accelerate the first request (by preparing the connection in advance).
+   */
+public connectWSAPI(): Promise<unknown>
+⋮----
+/** This call automatically ensures the connection is active AND authenticated before resolving */
+⋮----
+/**
+   * Request subscription to one or more topics. Pass topics as either an array of strings,
+   * or array of objects (if the topic has parameters).
+   *
+   * Objects should be formatted as {topic: string, params: object, category: CategoryV5}.
+   *
+   * - Subscriptions are automatically routed to the correct websocket connection.
+   * - Authentication/connection is automatic.
+   * - Resubscribe after network issues is automatic.
+   *
+   * Call `unsubscribe(topics)` to remove topics
+   */
+public subscribe<TWSPayload extends { instType?: BitgetInstTypeV3 }>(
+    requests:
+      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
+      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
+    wsKey: WsKey,
+  ): Promise<unknown>
+⋮----
+/**
+   * Unsubscribe from one or more topics. Similar to subscribe() but in reverse.
+   *
+   * - Requests are automatically routed to the correct websocket connection.
+   * - These topics will be removed from the topic cache, so they won't be subscribed to again.
+   */
+public unsubscribe<TWSPayload extends { instType?: BitgetInstTypeV3 }>(
+    requests:
+      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
+      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
+    wsKey: WsKey,
+  )
+⋮----
+/**
+   *
+   *
+   * Internal methods required to integrate with the BaseWSClient
+   *
+   *
+   */
+⋮----
+protected sendPingEvent(wsKey: WsKey): void
+⋮----
+protected sendPongEvent(wsKey: WsKey): void
+⋮----
+protected isWsPing(data: any): boolean
+⋮----
+protected isWsPong(data: any): boolean
+⋮----
+protected isPrivateTopicRequest(
+    _request: WsTopicRequest<string>,
+    wsKey: WsKey,
+  ): boolean
+⋮----
+protected getPrivateWSKeys(): WsKey[]
+⋮----
+protected isAuthOnConnectWsKey(wsKey: WsKey): boolean
+⋮----
+protected async getWsUrl(wsKey: WsKey): Promise<string>
+⋮----
+protected getMaxTopicsPerSubscribeEvent(wsKey: WsKey): number | null
+⋮----
+/**
+   * @returns one or more correctly structured request events for performing a operations over WS. This can vary per exchange spec.
+   */
+protected async getWsRequestEvents(
+    operation: WSOperation,
+    requests: WsTopicRequest<string, object>[],
+  ): Promise<MidflightWsRequestEvent<WsRequestOperationBitget<object>>[]>
+⋮----
+// Previously used to track topics in a request. Keeping this for subscribe/unsubscribe requests, no need for incremental values
+⋮----
+/**
+      {
+        "op":"subscribe",
+        "args":[
+            {
+                "instType":"spot",
+                "topic":"ticker",
+                "symbol":"BTCUSDT"
+            },
+            {
+                "instType":"spot",
+                "topic":"candle5m",
+                "symbol":"BTCUSDT"
+            }
+        ]
+      }
+    */
+⋮----
+// const request = {
+//   topic: 'ticker',
+//   payload: { instType: 'spot', symbol: 'BTCUSDT' },
+// };
+// becomes:
+// const request = {
+//   topic: 'ticker',
+//   instType: 'spot',
+//   symbol: 'BTCUSDT',
+// };
+⋮----
+private async getWsAuthSignature(
+    wsKey: WsKey,
+  ): Promise<{ expiresAt: number; signature: string }>
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method: 'hex' | 'base64',
+    algorithm: SignAlgorithm,
+  ): Promise<string>
+⋮----
+protected async getWsAuthRequestEvent(
+    wsKey: WsKey,
+  ): Promise<WsRequestOperationBitget<WSOperationLoginParams>>
+⋮----
+/**
+   * Abstraction called to sort ws events into emittable event types (response to a request, data update, etc)
+   */
+protected resolveEmittableEvents(
+    wsKey: WsKey,
+    event: MessageEventLike,
+  ): EmittableEvent[]
+⋮----
+/**
+       * WS API response handling
+       */
+⋮----
+// const eg1 = {
+//   event: 'error',
+//   id: '1',
+//   code: '43012',
+//   msg: 'Insufficient balance',
+// };
+⋮----
+// WS API Success
+⋮----
+/**
+       * V3 event handling for consumers - behaves the same as V2
+       */
+⋮----
+// v2 authentication event
+⋮----
+// messageType: typeof msg,
+// messageString: JSON.stringify(msg),
+⋮----
+// Service upgrade (30033): Bitget sends this ~60s before disconnect. Log and let automatic reconnect handle when connection drops.
+⋮----
+// messageType: typeof msg,
+// messageString: JSON.stringify(msg),
+⋮----
+// fallback emit anyway
+⋮----
+/**
+   * V3/UTA supports order placement via WebSockets. This is the WS API:
+   * https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel
+   *
+   * @returns a promise that resolves/rejects when a matching response arrives
+   */
+async sendWSAPIRequest<
+    TWSKey extends keyof WsAPIWsKeyTopicMap,
+    TWSOperation extends WsAPIWsKeyTopicMap[TWSKey],
+    TWSParams extends WsAPITopicRequestParamMap[TWSOperation],
+    TWSAPIResponse extends
+      WsAPIOperationResponseMap[TWSOperation] = WsAPIOperationResponseMap[TWSOperation],
+  >(
+    wsKey: WsKey,
+    operation: TWSOperation,
+    category: BitgetInstTypeV3,
+    params: TWSParams & { signRequest?: boolean },
+    requestFlags?: WSAPIRequestFlags,
+  ): Promise<TWSAPIResponse>
+⋮----
+// this.logger.trace('sendWSAPIRequest(): assertIsAuthenticated(${wsKey})...');
+⋮----
+// this.logger.trace('sendWSAPIRequest(): assertIsAuthenticated(${wsKey}) ok');
+⋮----
+// Ensure "args" is always wrapped as array
+⋮----
+// Store deferred promise, resolved within the "resolveEmittableEvents" method while parsing incoming events
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+⋮----
+// Enrich returned promise with request context for easier debugging
+⋮----
+// throw e;
+⋮----
+// Send event
+⋮----
+// Return deferred promise, so caller can await this call
+
+================
+File: src/types/request/v3/public.ts
+================
+export interface GetPublicFillsRequestV3 {
+  category:
+    | 'SPOT'
+    | 'MARGIN'
+    | 'USDT-FUTURES'
+    | 'COIN-FUTURES'
+    | 'USDC-FUTURES';
+  symbol?: string;
+  limit?: string;
+}
+⋮----
+export interface GetCandlesRequestV3 {
+  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol: string;
+  interval:
+    | '1m'
+    | '3m'
+    | '5m'
+    | '15m'
+    | '30m'
+    | '1H'
+    | '4H'
+    | '6H'
+    | '12H'
+    | '1D';
+  startTime?: string;
+  endTime?: string;
+  type?: 'MARKET' | 'MARK' | 'INDEX';
+  limit?: string;
+}
+⋮----
+export interface GetHistoryCandlesRequestV3 {
+  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol: string;
+  interval:
+    | '1m'
+    | '3m'
+    | '5m'
+    | '15m'
+    | '30m'
+    | '1H'
+    | '4H'
+    | '6H'
+    | '12H'
+    | '1D';
+  startTime?: string;
+  endTime?: string;
+  type?: 'MARKET' | 'MARK' | 'INDEX';
+  limit?: string;
+}
+⋮----
+export interface GetContractsOiRequestV3 {
+  symbol?: string;
+  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+}
+⋮----
+export interface GetCurrentFundingRateRequestV3 {
+  category?: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol?: string;
+}
+⋮----
+export interface GetLiquidationsRequestV3 {
+  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol?: string;
+  limit?: string;
+  cursor?: string;
+}
+⋮----
+export interface GetHistoryFundingRateRequestV3 {
+  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol: string;
+  cursor?: string;
+  limit?: string;
+}
+⋮----
+export interface GetMarginLoansRequestV3 {
+  coin: string;
+  /** User level. Default: vip0 */
+  level?:
+    | 'vip0'
+    | 'vip1'
+    | 'vip2'
+    | 'vip3'
+    | 'vip4'
+    | 'vip5'
+    | 'vip6'
+    | 'vip7'
+    | 'pro1'
+    | 'pro2'
+    | 'pro3'
+    | 'pro4'
+    | 'pro5'
+    | 'pro6';
+}
+⋮----
+/** User level. Default: vip0 */
+⋮----
+export interface GetSplitRecordsRequestV3 {
+  symbol?: string;
+}
+⋮----
+export interface GetOpenInterestRequestV3 {
+  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol?: string;
+}
+⋮----
+export type OpenInterestHistoryPeriodV3 =
+  | '5m'
+  | '15m'
+  | '30m'
+  | '1h'
+  | '2h'
+  | '4h'
+  | '6h'
+  | '12h'
+  | '1d';
+⋮----
+export interface GetOpenInterestHistoryRequestV3 {
+  symbol: string;
+  /** Default 5m */
+  period: OpenInterestHistoryPeriodV3;
+}
+⋮----
+/** Default 5m */
+⋮----
+export type InterestRateLevelV3 =
+  | 'vip0'
+  | 'vip1'
+  | 'vip2'
+  | 'vip3'
+  | 'vip4'
+  | 'vip5'
+  | 'vip6'
+  | 'vip7'
+  | 'pro1'
+  | 'pro2'
+  | 'pro3'
+  | 'pro4'
+  | 'pro5'
+  | 'pro6';
+⋮----
+export interface GetMarginLoansAllRequestV3 {
+  /** Omit to return every supported coin */
+  coin?: string;
+  /** User level. Default: vip0 */
+  level?: InterestRateLevelV3;
+}
+⋮----
+/** Omit to return every supported coin */
+⋮----
+/** User level. Default: vip0 */
+⋮----
+export interface GetInterestRateHistoryRequestV3 {
+  coin: string;
+  /**
+   * VIP tier. Query name is level, not vipLevel (vipLevel is ignored).
+   * Omitting it returns the vip0 series.
+   */
+  level?: InterestRateLevelV3;
+  limit?: string;
+  /** Pass the cursor from the previous response. */
+  cursor?: string;
+}
+⋮----
+/**
+   * VIP tier. Query name is level, not vipLevel (vipLevel is ignored).
+   * Omitting it returns the vip0 series.
+   */
+⋮----
+/** Pass the cursor from the previous response. */
+⋮----
+export type AnnouncementTypeV3 =
+  | 'latest_news'
+  | 'coin_listings'
+  | 'product_updates'
+  | 'security'
+  | 'api_trading'
+  | 'maintenance_system_updates'
+  | 'symbol_delisting';
+⋮----
+export interface GetAnnouncementsRequestV3 {
+  /** zh_CN or en_US. Unsupported languages fall back to English. */
+  language: string;
+  annType?: AnnouncementTypeV3;
+  startTime?: string;
+  endTime?: string;
+  /** Last annId from the previous page. Omit on the first call. */
+  cursor?: string;
+  /** Default 10. Maximum 10. */
+  limit?: string;
+}
+⋮----
+/** zh_CN or en_US. Unsupported languages fall back to English. */
+⋮----
+/** Last annId from the previous page. Omit on the first call. */
+⋮----
+/** Default 10. Maximum 10. */
+⋮----
+export interface GetCoinsRequestV3 {
+  /** Omit to return every coin. */
+  coin?: string;
+}
+⋮----
+/** Omit to return every coin. */
+⋮----
+export interface GetPositionTierRequestV3 {
+  category: 'MARGIN' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol?: string;
+  coin?: string;
+}
+⋮----
+export interface GetRiskReserveRequestV3 {
+  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol: string;
+  marginCoin?: string;
+}
+⋮----
+export interface GetRiskReserveAllRequestV3 {
+  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+}
+⋮----
+export interface GetInstrumentsRequestV3 {
+  category:
+    | 'SPOT'
+    | 'MARGIN'
+    | 'USDT-FUTURES'
+    | 'COIN-FUTURES'
+    | 'USDC-FUTURES';
+  symbol?: string;
+}
+⋮----
+export interface GetMarketFeeGroupRequestV3 {
+  category: 'SPOT' | 'FUTURES';
+  group?: 'DEFAULT' | 'GROUP_A' | 'GROUP_B' | 'GROUP_C';
+}
+⋮----
+export interface GetMarketScoreWeightsRequestV3 {
+  category?: 'SPOT' | 'FUTURES';
+}
+⋮----
+export interface GetOrderBookRequestV3 {
+  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol: string;
+  limit?: string;
+}
+⋮----
+export interface GetTickersRequestV3 {
+  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol?: string;
+}
+⋮----
+export interface GetIndexComponentsRequestV3 {
+  symbol: string;
+}
+⋮----
+export interface GetRpiOrderBookRequestV3 {
+  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
+  symbol: string;
+  limit?: string;
+}
+⋮----
+export interface GetCashDividendRecordsRequestV3 {
+  symbol: string;
+  type: 'pending' | 'paid';
+  cursor?: string;
+  limit?: string;
+}
+⋮----
+export interface GetSpotWhaleFlowRequestV3 {
+  symbol: string;
+}
+⋮----
+export interface GetSpotFundFlowRequestV3 {
+  symbol: string;
+  period?: string;
+}
+⋮----
+export interface GetSpotNetFlowRequestV3 {
+  symbol: string;
+}
+⋮----
+export interface GetMarginLongShortRequestV3 {
+  symbol: string;
+  period?: '24h' | '30d';
+  coin?: string;
+}
+⋮----
+export interface GetMarginLoanGrowthRequestV3 {
+  symbol: string;
+  period?: string;
+  coin?: string;
+}
+⋮----
+export interface GetMarginIsolatedBorrowRequestV3 {
+  symbol: string;
+  period?: string;
+}
+⋮----
+export interface GetFuturesTradingDataRequestV3 {
+  symbol: string;
+  period?: string;
+}
+
+================
 File: src/types/response/v3/copytrading.ts
 ================
 /**
@@ -12770,312 +13838,6 @@ export interface WsOrderBookDataV3 {
 File: src/index.ts
 ================
 
-
-================
-File: src/types/request/v3/public.ts
-================
-export interface GetPublicFillsRequestV3 {
-  category:
-    | 'SPOT'
-    | 'MARGIN'
-    | 'USDT-FUTURES'
-    | 'COIN-FUTURES'
-    | 'USDC-FUTURES';
-  symbol?: string;
-  limit?: string;
-}
-⋮----
-export interface GetCandlesRequestV3 {
-  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol: string;
-  interval:
-    | '1m'
-    | '3m'
-    | '5m'
-    | '15m'
-    | '30m'
-    | '1H'
-    | '4H'
-    | '6H'
-    | '12H'
-    | '1D';
-  startTime?: string;
-  endTime?: string;
-  type?: 'MARKET' | 'MARK' | 'INDEX';
-  limit?: string;
-}
-⋮----
-export interface GetHistoryCandlesRequestV3 {
-  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol: string;
-  interval:
-    | '1m'
-    | '3m'
-    | '5m'
-    | '15m'
-    | '30m'
-    | '1H'
-    | '4H'
-    | '6H'
-    | '12H'
-    | '1D';
-  startTime?: string;
-  endTime?: string;
-  type?: 'MARKET' | 'MARK' | 'INDEX';
-  limit?: string;
-}
-⋮----
-export interface GetContractsOiRequestV3 {
-  symbol?: string;
-  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-}
-⋮----
-export interface GetCurrentFundingRateRequestV3 {
-  category?: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol?: string;
-}
-⋮----
-export interface GetLiquidationsRequestV3 {
-  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol?: string;
-  limit?: string;
-  cursor?: string;
-}
-⋮----
-export interface GetHistoryFundingRateRequestV3 {
-  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol: string;
-  cursor?: string;
-  limit?: string;
-}
-⋮----
-export interface GetMarginLoansRequestV3 {
-  coin: string;
-  /** User level. Default: vip0 */
-  level?:
-    | 'vip0'
-    | 'vip1'
-    | 'vip2'
-    | 'vip3'
-    | 'vip4'
-    | 'vip5'
-    | 'vip6'
-    | 'vip7'
-    | 'pro1'
-    | 'pro2'
-    | 'pro3'
-    | 'pro4'
-    | 'pro5'
-    | 'pro6';
-}
-⋮----
-/** User level. Default: vip0 */
-⋮----
-export interface GetSplitRecordsRequestV3 {
-  symbol?: string;
-}
-⋮----
-export interface GetOpenInterestRequestV3 {
-  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol?: string;
-}
-⋮----
-export type OpenInterestHistoryPeriodV3 =
-  | '5m'
-  | '15m'
-  | '30m'
-  | '1h'
-  | '2h'
-  | '4h'
-  | '6h'
-  | '12h'
-  | '1d';
-⋮----
-export interface GetOpenInterestHistoryRequestV3 {
-  symbol: string;
-  /** Default 5m */
-  period: OpenInterestHistoryPeriodV3;
-}
-⋮----
-/** Default 5m */
-⋮----
-export type InterestRateLevelV3 =
-  | 'vip0'
-  | 'vip1'
-  | 'vip2'
-  | 'vip3'
-  | 'vip4'
-  | 'vip5'
-  | 'vip6'
-  | 'vip7'
-  | 'pro1'
-  | 'pro2'
-  | 'pro3'
-  | 'pro4'
-  | 'pro5'
-  | 'pro6';
-⋮----
-export interface GetMarginLoansAllRequestV3 {
-  /** Omit to return every supported coin */
-  coin?: string;
-  /** User level. Default: vip0 */
-  level?: InterestRateLevelV3;
-}
-⋮----
-/** Omit to return every supported coin */
-⋮----
-/** User level. Default: vip0 */
-⋮----
-export interface GetInterestRateHistoryRequestV3 {
-  coin: string;
-  /**
-   * VIP tier. Query name is level, not vipLevel (vipLevel is ignored).
-   * Omitting it returns the vip0 series.
-   */
-  level?: InterestRateLevelV3;
-  limit?: string;
-  /** Pass the cursor from the previous response. */
-  cursor?: string;
-}
-⋮----
-/**
-   * VIP tier. Query name is level, not vipLevel (vipLevel is ignored).
-   * Omitting it returns the vip0 series.
-   */
-⋮----
-/** Pass the cursor from the previous response. */
-⋮----
-export type AnnouncementTypeV3 =
-  | 'latest_news'
-  | 'coin_listings'
-  | 'product_updates'
-  | 'security'
-  | 'api_trading'
-  | 'maintenance_system_updates'
-  | 'symbol_delisting';
-⋮----
-export interface GetAnnouncementsRequestV3 {
-  /** zh_CN or en_US. Unsupported languages fall back to English. */
-  language: string;
-  annType?: AnnouncementTypeV3;
-  startTime?: string;
-  endTime?: string;
-  /** Last annId from the previous page. Omit on the first call. */
-  cursor?: string;
-  /** Default 10. Maximum 10. */
-  limit?: string;
-}
-⋮----
-/** zh_CN or en_US. Unsupported languages fall back to English. */
-⋮----
-/** Last annId from the previous page. Omit on the first call. */
-⋮----
-/** Default 10. Maximum 10. */
-⋮----
-export interface GetCoinsRequestV3 {
-  /** Omit to return every coin. */
-  coin?: string;
-}
-⋮----
-/** Omit to return every coin. */
-⋮----
-export interface GetPositionTierRequestV3 {
-  category: 'MARGIN' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol?: string;
-  coin?: string;
-}
-⋮----
-export interface GetRiskReserveRequestV3 {
-  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol: string;
-  marginCoin?: string;
-}
-⋮----
-export interface GetRiskReserveAllRequestV3 {
-  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-}
-⋮----
-export interface GetInstrumentsRequestV3 {
-  category:
-    | 'SPOT'
-    | 'MARGIN'
-    | 'USDT-FUTURES'
-    | 'COIN-FUTURES'
-    | 'USDC-FUTURES';
-  symbol?: string;
-}
-⋮----
-export interface GetMarketFeeGroupRequestV3 {
-  category: 'SPOT' | 'FUTURES';
-  group?: 'DEFAULT' | 'GROUP_A' | 'GROUP_B' | 'GROUP_C';
-}
-⋮----
-export interface GetMarketScoreWeightsRequestV3 {
-  category?: 'SPOT' | 'FUTURES';
-}
-⋮----
-export interface GetOrderBookRequestV3 {
-  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol: string;
-  limit?: string;
-}
-⋮----
-export interface GetTickersRequestV3 {
-  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol?: string;
-}
-⋮----
-export interface GetIndexComponentsRequestV3 {
-  symbol: string;
-}
-⋮----
-export interface GetRpiOrderBookRequestV3 {
-  category: 'SPOT' | 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES';
-  symbol: string;
-  limit?: string;
-}
-⋮----
-export interface GetCashDividendRecordsRequestV3 {
-  symbol: string;
-  type: 'pending' | 'paid';
-  cursor?: string;
-  limit?: string;
-}
-⋮----
-export interface GetSpotWhaleFlowRequestV3 {
-  symbol: string;
-}
-⋮----
-export interface GetSpotFundFlowRequestV3 {
-  symbol: string;
-  period?: string;
-}
-⋮----
-export interface GetSpotNetFlowRequestV3 {
-  symbol: string;
-}
-⋮----
-export interface GetMarginLongShortRequestV3 {
-  symbol: string;
-  period?: '24h' | '30d';
-  coin?: string;
-}
-⋮----
-export interface GetMarginLoanGrowthRequestV3 {
-  symbol: string;
-  period?: string;
-  coin?: string;
-}
-⋮----
-export interface GetMarginIsolatedBorrowRequestV3 {
-  symbol: string;
-  period?: string;
-}
-⋮----
-export interface GetFuturesTradingDataRequestV3 {
-  symbol: string;
-  period?: string;
-}
 
 ================
 File: src/types/request/v3/strategy.ts
@@ -16312,259 +17074,6 @@ private setupDefaultEventListeners()
 // JSON.stringify({ ...data, target: 'WebSocket' }),
 
 ================
-File: src/websocket-client-v3.ts
-================
-import {
-  WsAPIOperationResponseMap,
-  WSAPIRequestBitgetV3,
-  WSAPIRequestFlags,
-  WsAPITopicRequestParamMap,
-  WsAPIWsKeyTopicMap,
-  WSOperation,
-  WSOperationLoginParams,
-  WsRequestOperationBitget,
-} from './types/websockets/ws-api.js';
-import { MessageEventLike } from './types/websockets/ws-events.js';
-import {
-  BitgetInstTypeV3,
-  WsKey,
-  WsTopicV3,
-} from './types/websockets/ws-general.js';
-import {
-  BaseWebsocketClient,
-  EmittableEvent,
-  MidflightWsRequestEvent,
-} from './util/BaseWSClient.js';
-import { CHANNEL_API_CODE, isWsPong } from './util/requestUtils.js';
-import { isWSAPIResponse } from './util/type-guards.js';
-import { SignAlgorithm, signMessage } from './util/webCryptoAPI.js';
-import {
-  getMaxTopicsPerSubscribeEvent,
-  getNormalisedTopicRequests,
-  getPromiseRefForWSAPIRequest,
-  getWsUrl,
-  WS_AUTH_ON_CONNECT_KEYS,
-  WS_KEY_MAP,
-  WS_LOGGER_CATEGORY,
-  WsTopicRequest,
-} from './util/websocket-util.js';
-import { WSConnectedResult } from './util/WsStore.types.js';
-⋮----
-/**
- * WebSocket client dedicated to the unified account (V3) WebSockets.
- *
- * Your Bitget account needs to be upgraded to unified account mode, to use the account-level WebSocket topics.
- */
-export class WebsocketClientV3 extends BaseWebsocketClient<
-⋮----
-WsRequestOperationBitget<object> // subscribe requests have an "args" parameter with an object within
-⋮----
-/**
-   * Request connection of all dependent (public & private) websockets, instead of waiting for automatic connection by library
-   */
-public connectAll(): Promise<WSConnectedResult | undefined>[]
-⋮----
-/**
-   * Ensures the WS API connection is active and ready.
-   *
-   * You do not need to call this, but if you call this before making any WS API requests,
-   * it can accelerate the first request (by preparing the connection in advance).
-   */
-public connectWSAPI(): Promise<unknown>
-⋮----
-/** This call automatically ensures the connection is active AND authenticated before resolving */
-⋮----
-/**
-   * Request subscription to one or more topics. Pass topics as either an array of strings,
-   * or array of objects (if the topic has parameters).
-   *
-   * Objects should be formatted as {topic: string, params: object, category: CategoryV5}.
-   *
-   * - Subscriptions are automatically routed to the correct websocket connection.
-   * - Authentication/connection is automatic.
-   * - Resubscribe after network issues is automatic.
-   *
-   * Call `unsubscribe(topics)` to remove topics
-   */
-public subscribe<TWSPayload extends { instType?: BitgetInstTypeV3 }>(
-    requests:
-      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
-      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
-    wsKey: WsKey,
-  ): Promise<unknown>
-⋮----
-/**
-   * Unsubscribe from one or more topics. Similar to subscribe() but in reverse.
-   *
-   * - Requests are automatically routed to the correct websocket connection.
-   * - These topics will be removed from the topic cache, so they won't be subscribed to again.
-   */
-public unsubscribe<TWSPayload extends { instType?: BitgetInstTypeV3 }>(
-    requests:
-      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
-      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
-    wsKey: WsKey,
-  )
-⋮----
-/**
-   *
-   *
-   * Internal methods required to integrate with the BaseWSClient
-   *
-   *
-   */
-⋮----
-protected sendPingEvent(wsKey: WsKey): void
-⋮----
-protected sendPongEvent(wsKey: WsKey): void
-⋮----
-protected isWsPing(data: any): boolean
-⋮----
-protected isWsPong(data: any): boolean
-⋮----
-protected isPrivateTopicRequest(
-    _request: WsTopicRequest<string>,
-    wsKey: WsKey,
-  ): boolean
-⋮----
-protected getPrivateWSKeys(): WsKey[]
-⋮----
-protected isAuthOnConnectWsKey(wsKey: WsKey): boolean
-⋮----
-protected async getWsUrl(wsKey: WsKey): Promise<string>
-⋮----
-protected getMaxTopicsPerSubscribeEvent(wsKey: WsKey): number | null
-⋮----
-/**
-   * @returns one or more correctly structured request events for performing a operations over WS. This can vary per exchange spec.
-   */
-protected async getWsRequestEvents(
-    operation: WSOperation,
-    requests: WsTopicRequest<string, object>[],
-  ): Promise<MidflightWsRequestEvent<WsRequestOperationBitget<object>>[]>
-⋮----
-// Previously used to track topics in a request. Keeping this for subscribe/unsubscribe requests, no need for incremental values
-⋮----
-/**
-      {
-        "op":"subscribe",
-        "args":[
-            {
-                "instType":"spot",
-                "topic":"ticker",
-                "symbol":"BTCUSDT"
-            },
-            {
-                "instType":"spot",
-                "topic":"candle5m",
-                "symbol":"BTCUSDT"
-            }
-        ]
-      }
-    */
-⋮----
-// const request = {
-//   topic: 'ticker',
-//   payload: { instType: 'spot', symbol: 'BTCUSDT' },
-// };
-// becomes:
-// const request = {
-//   topic: 'ticker',
-//   instType: 'spot',
-//   symbol: 'BTCUSDT',
-// };
-⋮----
-private async getWsAuthSignature(
-    wsKey: WsKey,
-  ): Promise<{ expiresAt: number; signature: string }>
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method: 'hex' | 'base64',
-    algorithm: SignAlgorithm,
-  ): Promise<string>
-⋮----
-protected async getWsAuthRequestEvent(
-    wsKey: WsKey,
-  ): Promise<WsRequestOperationBitget<WSOperationLoginParams>>
-⋮----
-/**
-   * Abstraction called to sort ws events into emittable event types (response to a request, data update, etc)
-   */
-protected resolveEmittableEvents(
-    wsKey: WsKey,
-    event: MessageEventLike,
-  ): EmittableEvent[]
-⋮----
-/**
-       * WS API response handling
-       */
-⋮----
-// const eg1 = {
-//   event: 'error',
-//   id: '1',
-//   code: '43012',
-//   msg: 'Insufficient balance',
-// };
-⋮----
-// WS API Success
-⋮----
-/**
-       * V3 event handling for consumers - behaves the same as V2
-       */
-⋮----
-// v2 authentication event
-⋮----
-// messageType: typeof msg,
-// messageString: JSON.stringify(msg),
-⋮----
-// Service upgrade (30033): Bitget sends this ~60s before disconnect. Log and let automatic reconnect handle when connection drops.
-⋮----
-// messageType: typeof msg,
-// messageString: JSON.stringify(msg),
-⋮----
-// fallback emit anyway
-⋮----
-/**
-   * V3/UTA supports order placement via WebSockets. This is the WS API:
-   * https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel
-   *
-   * @returns a promise that resolves/rejects when a matching response arrives
-   */
-async sendWSAPIRequest<
-    TWSKey extends keyof WsAPIWsKeyTopicMap,
-    TWSOperation extends WsAPIWsKeyTopicMap[TWSKey],
-    TWSParams extends WsAPITopicRequestParamMap[TWSOperation],
-    TWSAPIResponse extends
-      WsAPIOperationResponseMap[TWSOperation] = WsAPIOperationResponseMap[TWSOperation],
-  >(
-    wsKey: WsKey,
-    operation: TWSOperation,
-    category: BitgetInstTypeV3,
-    params: TWSParams & { signRequest?: boolean },
-    requestFlags?: WSAPIRequestFlags,
-  ): Promise<TWSAPIResponse>
-⋮----
-// this.logger.trace('sendWSAPIRequest(): assertIsAuthenticated(${wsKey})...');
-⋮----
-// this.logger.trace('sendWSAPIRequest(): assertIsAuthenticated(${wsKey}) ok');
-⋮----
-// Ensure "args" is always wrapped as array
-⋮----
-// Store deferred promise, resolved within the "resolveEmittableEvents" method while parsing incoming events
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-⋮----
-// Enrich returned promise with request context for easier debugging
-⋮----
-// throw e;
-⋮----
-// Send event
-⋮----
-// Return deferred promise, so caller can await this call
-
-================
 File: src/types/response/v3/trade.ts
 ================
 export interface BatchModifyOrderResponseV3 {
@@ -16847,1590 +17356,6 @@ export interface PositionAdlRankV3 {
   marginCoin: string;
   adlRank: string;
   holdSide: 'long' | 'short';
-}
-
-================
-File: README.md
-================
-# Node.js & Typescript Bitget API SDK
-
-[![Build & Test](https://github.com/sieblyio/bitget-api/actions/workflows/e2etests.yml/badge.svg?branch=master)](https://github.com/sieblyio/bitget-api/actions/workflows/e2etests.yml)
-[![npm version](https://img.shields.io/npm/v/bitget-api)][1]
-[![npm size](https://img.shields.io/bundlephobia/min/bitget-api/latest)][1]
-[![npm downloads](https://img.shields.io/npm/dt/bitget-api)][1]
-[![last commit](https://img.shields.io/github/last-commit/sieblyio/bitget-api)][1]
-[![CodeFactor](https://www.codefactor.io/repository/github/sieblyio/bitget-api/badge)](https://www.codefactor.io/repository/github/sieblyio/bitget-api)
-[![Telegram](https://img.shields.io/badge/chat-on%20telegram-blue.svg)](https://t.me/nodetraders)
-[![Bitget Tutorial](https://img.shields.io/badge/Bitget%20Tutorial-siebly.io-blue)](https://siebly.io/sdk/bitget/javascript/tutorial)
-
-<p align="center">
-  <a href="https://www.npmjs.com/package/bitget-api">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/sieblyio/bitget-api/blob/master/docs/images/logoDarkMode2.svg?raw=true#gh-dark-mode-only">
-      <img alt="SDK Logo" src="https://github.com/sieblyio/bitget-api/blob/master/docs/images/logoBrightMode2.svg?raw=true#gh-light-mode-only">
-    </picture>
-  </a>
-</p>
-
-[1]: https://www.npmjs.com/package/bitget-api
-
-> [!TIP]
-> Upcoming change: As part of the [Siebly.io](https://siebly.io/) brand, this SDK is now hosted under our [Siebly.io GitHub organisation](https://github.com/sieblyio). The migration is seamless and requires no user changes.
-
-Updated & performant JavaScript & Node.js SDK for the Bitget V2 REST APIs and WebSockets:
-
-- Professional, robust & performant Bitget SDK with extensive production use in live trading environments.
-- Complete integration with all Bitget APIs.
-  - [x] Supports V2 REST APIs & WebSockets
-  - [x] Supports V3/UTA REST APIs & WebSockets (latest)
-  - [x] Supports order placement via V3 WebSocket API
-- Complete TypeScript support (with type declarations for all API requests & responses).
-  - Strongly typed requests and responses.
-  - Automated end-to-end tests on most API calls, ensuring no breaking changes are released to npm.
-- Actively maintained with a modern, promise-driven interface.
-- Over 100 integration tests making real API calls & WebSocket connections, validating any changes before they reach npm.
-- Robust WebSocket integration with configurable connection heartbeats & automatic reconnect then resubscribe workflows.
-  - Event driven messaging.
-  - Smart WebSocket persistence with automatic reconnection handling.
-  - Emit `reconnected` event when dropped connection is restored.
-  - Optional beautification of WebSocket events for improved readability.
-- Officially listed Node.js SDK in [Bitget API docs](https://bitgetlimited.github.io/apidoc/en/spot/#sdk-code-example).
-- Browser support (via webpack bundle - see "Browser Usage" below).
-- Support all authentication methods supported by Bitget:
-  - [x] HMAC
-  - [x] RSA
-- Heavy automated end-to-end testing with real API calls.
-  - End-to-end testing before any release.
-  - Real API calls in e2e tests.
-- Proxy support via axios integration.
-- Active community support & collaboration in telegram: [Node.js Algo Traders](https://t.me/nodetraders).
-- QuickStart Guide: https://siebly.io/sdk/bitget/javascript
-- Bitget JavaScript Tutorial: https://siebly.io/sdk/bitget/javascript/tutorial
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Examples](#examples)
-- [Issues & Discussion](#issues--discussion)
-- [Related Projects](#related-projects)
-- [Documentation](#documentation)
-- [Structure](#structure)
-- [Usage](#usage)
-  - [REST API Clients](#rest-api-clients)
-    - [V3 REST APIs (Unified Trading Account)](#v3-rest-apis)
-    - [V2 REST APIs](#v2-rest-apis)
-  - [WebSockets](#websockets)
-    - [V3 Unified Trading Account](#v3-unified-trading-account)
-      - [Sending Orders via WebSockets](#sending-orders-via-websockets)
-      - [Receiving Realtime Data](#receiving-realtime-data)
-    - [V2 WebSockets](#v2-websockets)
-  - [Customise Logging](#logging)
-    - [Custom Logger](#customise-logging)
-    - [Debug HTTP Requests](#debug-http-requests)
-  - [Browser/Frontend Usage](#browserfrontend-usage)
-    - [Vite and React](#vite-and-react)
-    - [Next.js and server-side requests](#nextjs-and-server-side-requests)
-    - [React Native and Expo](#react-native-and-expo)
-    - [Standalone Webpack bundle](#standalone-webpack-bundle)
-- [LLMs & AI](#use-with-llms--ai)
-- [Used By](#used-by)
-- [Contributions & Thanks](#contributions--thanks)
-
-## Installation
-
-`npm install --save bitget-api`
-
-## Examples
-
-Refer to the [examples](./examples) folder for implementation demos.
-
-## Issues & Discussion
-
-- Issues? Check the [issues tab](https://github.com/sieblyio/bitget-api/issues).
-- Discuss & collaborate with other node devs? Join our [Node.js Algo Traders](https://t.me/nodetraders) engineering community on telegram.
-- Follow our announcement channel for real-time updates on [X/Twitter](https://x.com/sieblyio)
-
-<!-- template_related_projects -->
-
-## Related Projects
-
-Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
-
-- Visit our website: [https://Siebly.io](https://siebly.io/)
-- Try our REST API & WebSocket SDKs published on npmjs:
-  - [Bybit JavaScript SDK: bybit-api](https://www.npmjs.com/package/bybit-api)
-  - [Kraken JavaScript SDK: @siebly/kraken-api](https://www.npmjs.com/package/@siebly/kraken-api)
-  - [OKX JavaScript SDK: okx-api](https://www.npmjs.com/package/okx-api)
-  - [Binance JavaScript SDK: binance](https://www.npmjs.com/package/binance)
-  - [Gate (gate.com) JavaScript SDK: gateio-api](https://www.npmjs.com/package/gateio-api)
-  - [Bitget JavaScript SDK: bitget-api](https://www.npmjs.com/package/bitget-api)
-  - [Kucoin JavaScript SDK: kucoin-api](https://www.npmjs.com/package/kucoin-api)
-  - [Coinbase JavaScript SDK: coinbase-api](https://www.npmjs.com/package/coinbase-api)
-  - [HTX JavaScript SDK: @siebly/htx-api](https://www.npmjs.com/package/@siebly/htx-api)
-- Try my misc utilities:
-  - [OrderBooks Node.js: orderbooks](https://www.npmjs.com/package/orderbooks)
-  - [Crypto Exchange Account State Cache: accountstate](https://www.npmjs.com/package/accountstate)
-- Check out my examples:
-  - [awesome-crypto-examples Node.js](https://github.com/sieblyio/awesome-crypto-examples)
-  <!-- template_related_projects_end -->
-
-## Documentation
-
-Most methods accept JS objects. These can be populated using parameters specified by Bitget's API documentation, or check the type definition in each class within this repository (see table below for convenient links to each class).
-
-- Bitget API Documentation
-  - [V3/UTA API Documentation](https://www.bitget.com/api-doc/uta/intro) (Latest - Unified Trading Account)
-  - [V2 API Documentation](https://www.bitget.com/api-doc/common/intro)
-- [REST Endpoint Function List](./docs/endpointFunctionList.md)
-- [TSDoc Documentation (autogenerated using typedoc)](https://tsdocs.dev/docs/bitget-api)
-
-## Structure
-
-This connector is fully compatible with both TypeScript and pure JavaScript projects, while the connector is written in TypeScript. A pure JavaScript version can be built using `npm run build`, which is also the version published to [npm](https://www.npmjs.com/package/bitget-api).
-
-The version on npm is the output from the `build` command and can be used in projects without TypeScript (although TypeScript is definitely recommended).
-
-- [src](./src) - the whole connector written in TypeScript
-- [lib](./lib) - the JavaScript version of the project (built from TypeScript). This should not be edited directly, as it will be overwritten with each release.
-- [dist](./dist) - the webpack bundle of the project for use in browser environments (see guidance on webpack below).
-- [examples](./examples) - some implementation examples & demonstrations. Contributions are welcome!
-
----
-
-# Usage
-
-Create API credentials at Bitget:
-
-- [Livenet API Management](https://www.bitget.com/en/support/articles/360011132814-How-to-create-API)
-- [Demo Trading Environment](https://www.bitget.com/en/demo-trading)
-
-## REST API Clients
-
-Each REST API group has a dedicated REST client. To avoid confusion, here are the available REST clients and the corresponding API groups:
-| Class | Description |
-|:------------------------------------: |:---------------------------------------------------------------------------------------------: |
-| [RestClientV3](src/rest-client-v3.ts) | [V3/UTA REST APIs for Bitget's Unified Trading Account](https://www.bitget.com/api-doc/uta/intro) |
-| [WebsocketClientV3](src/websocket-client-v3.ts) | Universal WS client for Bitget's V3/UTA WebSockets |
-| [WebsocketAPIClient](src/websocket-api-client.ts) | Websocket API Client, for RESTlike order placement via Bitget's V3/UTA WebSocket API |
-| [RestClientV2](src/rest-client-v2.ts) | [V2 REST APIs](https://www.bitget.com/api-doc/common/intro) |
-| [WebsocketClientV2](src/websocket-client-v2.ts) | Universal WS client for all Bitget's V2 WebSockets |
-
-Examples for using each client can be found in:
-
-- the [examples](./examples) folder.
-- the [awesome-crypto-examples](https://github.com/sieblyio/awesome-crypto-examples) repository.
-
-If you're missing an example, you're welcome to request one. Priority will be given to [github sponsors](https://github.com/sponsors/tiagosiebler).
-
-### Getting Started
-
-All REST APIs are integrated in each dedicated Rest Client class. See the above table for which REST client to use. If you've upgraded to the Unified Trading Account, you should use the V3 REST APIs and WebSockets.
-
-There are several REST API modules as there are some differences in each API group:
-
-1. `RestClientV3` for the latest V3/UTA APIs (Unified Trading Account) - recommended for new projects.
-2. `RestClientV2` for V2 APIs - use if you haven't upgraded to UTA yet.
-
-More Node.js & JavaScript examples for Bitget's REST APIs & WebSockets can be found in the [examples](./examples) folder on GitHub.
-
-#### V3 REST APIs
-
-These are only available if you have upgraded to the Unified Trading Account. If not, use the V2 APIs instead.
-
-```javascript
-import { RestClientV3 } from 'bitget-api';
-// or if you prefer require:
-// const { RestClientV3 } = require('bitget-api');
-
-// note the single quotes, preventing special characters such as $ from being incorrectly passed
-const client = new RestClientV3({
-  apiKey: process.env.API_KEY_COM || 'insert_api_key_here',
-  apiSecret: process.env.API_SECRET_COM || 'insert_api_secret_here',
-  apiPass: process.env.API_PASS_COM || 'insert_api_pass_here',
-});
-
-(async () => {
-  try {
-    console.log(await client.getBalances());
-
-    const newOrder = await client.submitNewOrder({
-      category: 'USDT-FUTURES',
-      orderType: 'market',
-      side: 'buy',
-      qty: '0.001',
-      symbol: 'BTCUSDT',
-    });
-
-    console.log('Order submitted: ', newOrder);
-  } catch (e) {
-    console.error('request failed: ', e);
-  }
-})();
-```
-
-#### V2 REST APIs
-
-Not sure which function to call or which parameters to use? Click the class name in the table above to look at all the function names (they are in the same order as the official API docs), and check the API docs for a list of endpoints/parameters/responses.
-
-If you found the method you're looking for in the API docs, you can also search for the endpoint in the [RestClientV2](src/rest-client-v2.ts) class. This class has all V2 endpoints available.
-
-```javascript
-import { RestClientV2 } from 'bitget-api';
-// or if you prefer require:
-// const { RestClientV2 } = require('bitget-api');
-
-const API_KEY = 'xxx';
-const API_SECRET = 'yyy';
-const API_PASS = 'zzz';
-
-const client = new RestClientV2({
-  apiKey: API_KEY,
-  apiSecret: API_SECRET,
-  apiPass: API_PASS,
-});
-
-// For public-only API calls, simply don't provide a key & secret or set them to undefined
-// const client = new RestClientV2();
-
-client
-  .getSpotAccount()
-  .then((result) => {
-    console.log('getSpotAccount result: ', result);
-  })
-  .catch((err) => {
-    console.error('getSpotAccount error: ', err);
-  });
-
-client
-  .getSpotCandles({
-    symbol: 'BTCUSDT',
-    granularity: '1min',
-    limit: '1000',
-  })
-  .then((result) => {
-    console.log('getCandles result: ', result);
-  })
-  .catch((err) => {
-    console.error('getCandles error: ', err);
-  });
-```
-
-## WebSockets
-
-All WebSocket functionality is supported via the WebsocketClient. Since there are currently 2 generations of Bitget's API, there are 2 WebsocketClient classes in this Node.js, JavaScript & TypeScript SDK for Bitget.
-
-Use the following guidance to decide which one to use:
-
-- **Unified Trading Account / V3** (latest generation):
-  - For receiving data, use the [WebsocketClientV3](./src/websocket-client-v3.ts).
-  - For sending orders via WebSockets, use the [WebsocketAPIClient](./src/websocket-api-client.ts).
-- **V2** (not upgraded to Unified Trading Account yet)
-  - Use the [WebsocketClientV2](./src/websocket-client-v2.ts).
-
-All WebSocket clients support:
-
-- Event driven messaging
-- Smart WebSocket persistence with automatic reconnection
-- Heartbeat mechanisms to detect disconnections
-- Automatic resubscription after reconnection
-- Error handling and connection monitoring
-- Optional data beautification
-
-Higher level examples below, while more thorough examples can be found in the examples folder on GitHub.
-
-##### V3 Unified Trading Account
-
-###### Sending orders via WebSockets
-
-The V3 / Unified Trading Account APIs introduce order placement via a persisted WebSocket connection. This Bitget Node.js, JavaScript & TypeScript SDK supports Bitget's full V3 API offering, including the WebSocket API.
-
-There are two approaches to placing orders via the Bitget WebSocket APIs. The recommended route is to use the dedicated WebsocketAPIClient class, included with this SDK.
-
-This integration looks & feels like a REST API client, but uses WebSockets, via the WebsocketClient's sendWSAPIRequest method. It returns promises and has end to end types.
-
-A simple example is below, but for a more thorough example, check the example here: [./examples/V3/ws-api-client-trade.ts](./examples/V3/ws-api-client-trade.ts)
-
-```typescript
-import { WebsocketAPIClient } from 'bitget-api';
-// or if you prefer require:
-// const { WebsocketAPIClient } = require("bitget-api");
-
-// Make an instance of the WS API Client class with your API keys
-const wsClient = new WebsocketAPIClient({
-  apiKey: API_KEY,
-  apiSecret: API_SECRET,
-  apiPass: API_PASS,
-
-  // Whether to use the demo trading wss connection
-  // demoTrading: true,
-});
-
-async function start() {
-  // Start using it like a REST API. All actions are sent via a persisted WebSocket connection.
-
-  /**
-   * Place Order
-   * https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
-   */
-  try {
-    const res = await wsClient.submitNewOrder('spot', {
-      orderType: 'limit',
-      price: '100',
-      qty: '0.1',
-      side: 'buy',
-      symbol: 'BTCUSDT',
-      timeInForce: 'gtc',
-    });
-
-    console.log(new Date(), 'WS API "submitNewOrder()" result: ', res);
-  } catch (e) {
-    console.error(new Date(), 'Exception with WS API "submitNewOrder()": ', e);
-  }
-}
-
-start().catch((e) => console.error('Exception in example: '.e));
-```
-
-###### Receiving realtime data
-
-Use the WebsocketClientV3 to receive data via the V3 WebSockets
-
-```typescript
-import { WebsocketClientV3 } from "bitget-api";
-// or if you prefer require:
-// const { WebsocketClientV3 } = require("bitget-api");
-
-const API_KEY = "yourAPIKeyHere";
-const API_SECRET = "yourAPISecretHere;
-const API_PASS = "yourAPIPassHere";
-
-const wsClient = new WebsocketClientV3(
-  {
-    // Only necessary if you plan on using private/account websocket topics
-    apiKey: API_KEY,
-    apiSecret: API_SECRET,
-    apiPass: API_PASS,
-  }
-);
-
-// Connect event handlers to process incoming events
-wsClient.on('update', (data) => {
-  console.log('WS raw message received ', data);
-  // console.log('WS raw message received ', JSON.stringify(data, null, 2));
-});
-
-wsClient.on('open', (data) => {
-  console.log('WS connection opened:', data.wsKey);
-});
-wsClient.on('response', (data) => {
-  console.log('WS response: ', JSON.stringify(data, null, 2));
-});
-wsClient.on('reconnect', ({ wsKey }) => {
-  console.log('WS automatically reconnecting.... ', wsKey);
-});
-wsClient.on('reconnected', (data) => {
-  console.log('WS reconnected ', data?.wsKey);
-});
-wsClient.on('exception', (data) => {
-  console.log('WS error', data);
-});
-
-/**
- * Subscribe to topics as you wish
- */
-
-// You can subscribe to one topic at a time
-wsClient.subscribe(
-  {
-    topic: 'account',
-    payload: {
-      instType: 'UTA', // Note: all account events go on the UTA instType
-    },
-  },
-  WS_KEY_MAP.v3Private, // This parameter points to private or public
-);
-
-// Note: all account events go on the UTA instType
-const ACCOUNT_INST_TYPE = 'UTA';
-const ACCOUNT_WS_KEY = WS_KEY_MAP.v3Private;
-
-// Or multiple at once:
-wsClient.subscribe(
-  [
-    {
-      topic: 'account',
-      payload: {
-        instType: ACCOUNT_INST_TYPE,
-      },
-    },
-    {
-      topic: 'position',
-      payload: {
-        instType: ACCOUNT_INST_TYPE,
-      },
-    },
-    {
-      topic: 'fill',
-      payload: {
-        instType: ACCOUNT_INST_TYPE,
-      },
-    },
-    {
-      topic: 'order',
-      payload: {
-        instType: ACCOUNT_INST_TYPE,
-      },
-    },
-  ],
-  ACCOUNT_WS_KEY,
-);
-
-// Example public events
-wsClient.subscribe(
-  [
-    {
-      topic: 'ticker',
-      payload: {
-        instType: 'spot',
-        symbol: 'BTCUSDT',
-      },
-    },
-    {
-      topic: 'ticker',
-      payload: {
-        instType: 'spot',
-        symbol: 'ETHUSDT',
-      },
-    },
-    {
-      topic: 'ticker',
-      payload: {
-        instType: 'spot',
-        symbol: 'XRPUSDT',
-      },
-    },
-    {
-      topic: 'ticker',
-      payload: {
-        instType: 'usdt-futures',
-        symbol: 'BTCUSDT',
-      },
-    },
-    {
-      topic: 'ticker',
-      payload: {
-        instType: 'usdt-futures',
-        symbol: 'BTCUSDT',
-      },
-    },
-  ],
-  WS_KEY_MAP.v3Public,
-);
-```
-
-For more examples, including how to use websockets with Bitget, check the [examples](./examples/) and [test](./test/) folders.
-
-### V2 WebSockets
-
-If you haven't upgraded to the Unified Trading Account, use the V2 WebSocket client:
-
-```javascript
-import { WebsocketClientV2 } from 'bitget-api';
-// or if you prefer require:
-// const { WebsocketClientV2 } = require('bitget-api');
-
-const API_KEY = 'xxx';
-const API_SECRET = 'yyy';
-const API_PASS = 'zzz';
-
-const wsClient = new WebsocketClientV2({
-  apiKey: API_KEY,
-  apiSecret: API_SECRET,
-  apiPass: API_PASS,
-  // Optional: connect to demo trading environment
-  // demoTrading: true,
-});
-
-// Handle incoming messages
-wsClient.on('update', (data) => {
-  console.log('WS update received: ', data);
-});
-
-wsClient.on('open', (data) => {
-  console.log('WS connection opened: ', data.wsKey);
-});
-
-wsClient.on('reconnected', (data) => {
-  console.log('WS reconnected: ', data?.wsKey);
-});
-
-wsClient.on('exception', (data) => {
-  console.log('WS error: ', data);
-});
-
-// Subscribe to public data streams
-wsClient.subscribeTopic('SPOT', 'ticker', symbol);
-
-// Subscribe to private data streams (requires authentication)
-wsClient.subscribeTopic('SPOT', 'account');
-```
-
----
-
-## Logging
-
-### Customise logging
-
-Pass a custom logger which supports the log methods `trace`, `info` and `error`, or override methods from the default logger as desired.
-
-```javascript
-import { WebsocketClientV2, DefaultLogger } from 'bitget-api';
-// or if you prefer require:
-// const { WebsocketClientV2, DefaultLogger } = require('bitget-api');
-
-// Disable all logging on the trace level (less console logs)
-const customLogger = {
-  ...DefaultLogger,
-  trace: () => {},
-};
-
-const ws = new WebsocketClientV2(
-  {
-    apiKey: 'API_KEY',
-    apiSecret: 'API_SECRET',
-    apiPass: 'API_PASS',
-  },
-  customLogger,
-);
-```
-
-### Debug HTTP requests
-
-In rare situations, you may want to see the raw HTTP requets being built as well as the API response. These can be enabled by setting the `BITGETTRACE` env var to `true`.
-
-## Browser/Frontend Usage
-
-The npm package includes ES module and CommonJS builds. You do not need to build the SDK's standalone Webpack bundle to use it in a frontend project. Choose the setup for your application below.
-
-### Vite and React
-
-Use the [Vite guide](https://sieblyio.github.io/docs/bitget/environments/vite.html) or [React guide](https://sieblyio.github.io/docs/bitget/environments/react.html) for a complete public market-data project that imports `bitget-api` from npm.
-
-Keep the supplied bundler configuration with the example: it provides EventEmitter and replaces the SDK's Node-only HTTPS Agent with a browser guard. Browsers manage connections, so omit `keepAlive`. These browser examples use public Bitget market data. Keep private keys and API credentials in a secure server-side environment and make authenticated calls there.
-
-Browser REST requests also depend on Bitget's CORS policy. If a request is blocked, call the SDK through your application's server route instead. A development proxy does not solve CORS for a deployed application.
-
-### Next.js and server-side requests
-
-The [Next.js guide](https://sieblyio.github.io/docs/bitget/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
-
-### React Native and Expo
-
-Follow the [Expo guide](https://sieblyio.github.io/docs/bitget/environments/expo.html) for its Metro configuration and required polyfills, including `events`, `buffer`, `https-browserify`, `stream-http` and `url`. Browser bundler configuration is not interchangeable with Metro configuration. The example uses public Bitget market data; keep authenticated operations on your server.
-
-### Standalone Webpack bundle
-
-If you need a standalone UMD bundle rather than npm imports in your application, the SDK repository includes a [Webpack configuration](./webpack/webpack.config.cjs). From a checkout of this repository:
-
-```sh
-npm install
-npm run build
-npm run pack
-```
-
-The configuration writes `dist/bitgetapi.js` with the `bitgetapi` global name. This is a separate packaging option, not a required step for the framework guides above. Browser-specific configuration and API access restrictions still apply.
-
-For older browser integrations that require Node `crypto` and `stream` polyfills, install `crypto-browserify` and `stream-browserify` and configure your bundler to resolve those modules to the polyfills. The previous setup also supplied `window.global = window` for dependencies that expect a Node-style global. The repository's Webpack configuration disables Node `http` and `https`; it does not configure these crypto and stream polyfills automatically.
-
-## Use with LLMs & AI
-
-This SDK includes a bundled `llms.txt` file in the root of the repository. If you're developing with LLMs, use the included `llms.txt` with your LLM - it will significantly improve the LLMs understanding of how to correctly use this SDK.
-
-This file contains AI optimised structure of all the functions in this package, and their parameters for easier use with any learning models or artificial intelligence.
-
----
-
-## Used By
-
-[![Repository Users Preview Image](https://dependents.info/sieblyio/bitget-api/image)](https://github.com/sieblyio/bitget-api/network/dependents)
-
----
-
-<!-- template_contributions -->
-
-### Contributions & Thanks
-
-Have my projects helped you? Share the love, there are many ways you can show your thanks:
-
-- Star & share my projects.
-- Are my projects useful? Sponsor me on Github and support my effort to maintain & improve them: https://github.com/sponsors/tiagosiebler
-- Have an interesting project? Get in touch & invite me to it.
-- Or buy me all the coffee:
-  - ETH(ERC20): `0xA3Bda8BecaB4DCdA539Dc16F9C54a592553Be06C` <!-- metamask -->
-- Sign up with my referral links:
-  - OKX (receive a 20% fee discount!): https://www.okx.com/join/42013004
-  - Binance (receive a 20% fee discount!): https://accounts.binance.com/register?ref=OKFFGIJJ
-  - HyperLiquid (receive a 4% fee discount!): https://app.hyperliquid.xyz/join/SIEBLY
-  - Gate: https://www.gate.io/signup/NODESDKS?ref_type=103
-
-<!---
-old ones:
-  - BTC: `1C6GWZL1XW3jrjpPTS863XtZiXL1aTK7Jk`
-  - BTC(SegWit): `bc1ql64wr9z3khp2gy7dqlmqw7cp6h0lcusz0zjtls`
-  - ETH(ERC20): `0xe0bbbc805e0e83341fadc210d6202f4022e50992`
-  - USDT(TRC20): `TA18VUywcNEM9ahh3TTWF3sFpt9rkLnnQa
-  - gate: https://www.gate.io/signup/AVNNU1WK?ref_type=103
-
--->
-<!-- template_contributions_end -->
-
-### Contributions & Pull Requests
-
-Contributions are encouraged, I will review any incoming pull requests. See the issues tab for todo items.
-
-<!-- template_star_history -->
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=sieblyio/bybit-api,sieblyio/okx-api,sieblyio/binance,sieblyio/bitget-api,sieblyio/bitmart-api,sieblyio/gateio-api,sieblyio/kucoin-api,sieblyio/coinbase-api,sieblyio/orderbooks,sieblyio/accountstate,sieblyio/awesome-crypto-examples&type=Date)](https://star-history.com/#sieblyio/bybit-api&sieblyio/okx-api&sieblyio/binance&sieblyio/bitget-api&sieblyio/bitmart-api&sieblyio/gateio-api&sieblyio/kucoin-api&sieblyio/coinbase-api&sieblyio/orderbooks&sieblyio/accountstate&sieblyio/awesome-crypto-examples&Date)
-
-<!-- template_star_history_end -->
-
-================
-File: src/types/websockets/ws-general.ts
-================
-import type { ClientRequestArgs } from 'http';
-import WebSocket from 'isomorphic-ws';
-⋮----
-import { RestClientOptions } from '../../util/requestUtils.js';
-import { WS_KEY_MAP } from '../../util/websocket-util.js';
-import { FuturesProductTypeV2 } from '../request/shared.js';
-⋮----
-export type BitgetInstType = 'SP' | 'SPBL' | 'MC' | 'UMCBL' | 'DMCBL';
-export type BitgetInstTypeV2 = 'SPOT' | FuturesProductTypeV2;
-export type BitgetInstTypeV3 =
-  | 'UTA' // for account-level topics
-  | 'uta'
-  | 'spot'
-  | 'usdt-futures'
-  | 'coin-futures'
-  | 'usdc-futures';
-⋮----
-| 'UTA' // for account-level topics
-⋮----
-/**
- *
- * V1  list of topics for WebSocket consumers
- *
- */
-⋮----
-export type WsPublicSpotTopic =
-  | 'ticker'
-  | 'candle1W'
-  | 'candle1D'
-  | 'candle12H'
-  | 'candle4H'
-  | 'candle1H'
-  | 'candle30m'
-  | 'candle15m'
-  | 'candle5m'
-  | 'candle1m'
-  | 'books'
-  | 'books5'
-  | 'trade';
-⋮----
-// Futures currently has the same public topics as spot
-export type WsPublicFuturesTopic = WsPublicSpotTopic;
-export type WsPrivateSpotTopic = 'account' | 'orders';
-⋮----
-export type WsPrivateFuturesTopic =
-  | 'account'
-  | 'positions'
-  | 'orders'
-  | 'ordersAlgo';
-⋮----
-export type WsPublicTopic = WsPublicSpotTopic | WsPublicFuturesTopic;
-⋮----
-export type WsPrivateTopic = WsPrivateSpotTopic | WsPrivateFuturesTopic;
-export type WsTopic = WsPublicTopic | WsPrivateTopic;
-⋮----
-/**
- *
- * V2 list of topics for WebSocket consumers
- *
- * Spot/futures candle and trade channels send only action=update, without a
- * subscription snapshot, from 4 Nov 2026 on demo; live expected 17 Nov 2026.
- * Use the corresponding REST API for historical candles and trades.
- * https://www.bitget.com/docs/classic/changelog/2026-11
- */
-⋮----
-export type WsPublicTopicV2 =
-  | 'index-price' // margin only
-  | 'ticker'
-  | 'candle1m'
-  | 'candle5m'
-  | 'candle15m'
-  | 'candle30m'
-  | 'candle1H'
-  | 'candle4H'
-  | 'candle6H'
-  | 'candle12H'
-  | 'candle1D'
-  | 'candle3D'
-  | 'candle1W'
-  | 'candle1M'
-  | 'candle6Hutc'
-  | 'candle12Hutc'
-  | 'candle1Dutc'
-  | 'candle3Dutc'
-  | 'candle1Wutc'
-  | 'candle1Mutc'
-  | 'trade'
-  | 'books'
-  | 'books1'
-  | 'books5'
-  | 'books15';
-⋮----
-| 'index-price' // margin only
-⋮----
-// Also update PRIVATE_TOPICS_V2 if this is updated
-export type WSPrivateTopicFuturesV2 =
-  | 'positions'
-  | 'orders-algo'
-  | 'positions-history';
-⋮----
-// Also update PRIVATE_TOPICS_V2 if this is updated
-export type WSPrivateTopicMarginV2 =
-  | 'orders-crossed'
-  | 'account-crossed'
-  | 'account-isolated'
-  | 'orders-isolated';
-⋮----
-// Also update PRIVATE_TOPICS_V2 if this is updated
-export type WsPrivateTopicV2 =
-  | 'account'
-  | 'orders'
-  | WSPrivateTopicFuturesV2
-  | WSPrivateTopicMarginV2;
-⋮----
-export type WsTopicV2 = WsPublicTopicV2 | WsPrivateTopicV2;
-⋮----
-/**
- *
- * V3 / UTA list of topics for WebSocket consumers
- *
- * kline and publicTrade send only action=update, without a subscription snapshot,
- * from 4 Nov 2026 on demo; live expected 17 Nov 2026.
- * Use the corresponding REST API for historical candles and trades.
- * https://www.bitget.com/docs/uta/update-preview
- */
-export type WsPublicTopicV3 =
-  | 'ticker'
-  | 'kline'
-  | 'books'
-  | 'books1'
-  | 'books5'
-  | 'books50'
-  | 'publicTrade'
-  /** Futures public liquidations. Optional payload.symbol filters to that symbol */
-  | 'liquidation'
-  | 'instruments'
-  | 'open-interest-limit'
-  | 'position-tier'
-  | 'funding-rate'
-  | 'margin-loan'
-  | 'margin-coins';
-⋮----
-/** Futures public liquidations. Optional payload.symbol filters to that symbol */
-⋮----
-// Also update PRIVATE_TOPICS_V3 if this is updated.
-// `order` includes venue and rTokenTimeInForce for rToken orders.
-export type WsPrivateTopicV3 =
-  | 'account'
-  | 'position'
-  | 'fill'
-  | 'fast-fill'
-  | 'order'
-  | 'strategy-order'
-  | 'reality-orderbook'
-  | 'reality-orderbook-segmented'
-  /** Platform-wide rToken fills (not your own). Requires API key authentication and BD whitelist access */
-  | 'reality-fills';
-⋮----
-/** Platform-wide rToken fills (not your own). Requires API key authentication and BD whitelist access */
-⋮----
-export type WsTopicV3 = WsPublicTopicV3 | WsPrivateTopicV3;
-⋮----
-/** This is used to differentiate between each of the available websocket streams */
-export type WsKey = (typeof WS_KEY_MAP)[keyof typeof WS_KEY_MAP];
-⋮----
-/**
- * Event args for subscribing/unsubscribing
- */
-⋮----
-export interface WsTopicSubscribeEventArgs {
-  instType: BitgetInstType;
-  channel: WsTopic;
-  instId?: string;
-}
-⋮----
-export type WsTopicSubscribePublicArgsV2 = {
-  instType: BitgetInstTypeV2;
-  channel: WsPublicTopicV2;
-  /** The symbol, e.g. "BTCUSDT" */
-  instId: string;
-};
-⋮----
-/** The symbol, e.g. "BTCUSDT" */
-⋮----
-export type WsInstIdChannelsV2 =
-  | 'orders'
-  | WSPrivateTopicFuturesV2
-  | 'orders-crossed'
-  | 'orders-isolated';
-⋮----
-export type WsTopicSubscribePrivateInstIdArgsV2 = {
-  instType: BitgetInstTypeV2;
-  channel: WsInstIdChannelsV2;
-  /** The symbol, e.g. "BTCUSDT" */
-  instId?: string;
-};
-⋮----
-/** The symbol, e.g. "BTCUSDT" */
-⋮----
-export type WsCoinChannelsV2 =
-  | 'account'
-  | 'account-crossed'
-  | 'account-isolated';
-⋮----
-export type WsTopicSubscribePrivateCoinArgsV2 = {
-  instType: BitgetInstTypeV2;
-  channel: WsCoinChannelsV2;
-  coin: 'default' | string;
-};
-⋮----
-export type WsTopicSubscribePrivateArgsV2 =
-  | WsTopicSubscribePrivateInstIdArgsV2
-  | WsTopicSubscribePrivateCoinArgsV2;
-⋮----
-export type WsTopicSubscribeEventArgsV2 =
-  | WsTopicSubscribePublicArgsV2
-  | WsTopicSubscribePrivateArgsV2;
-⋮----
-/** General configuration for the WebsocketClient */
-export interface WSClientConfigurableOptions {
-  /** Your API key */
-  apiKey?: string;
-
-  /** Your API secret */
-  apiSecret?: string;
-
-  /** The passphrase you set when creating the API Key (NOT your account password) */
-  apiPass?: string;
-
-  /**
-   * Set to `true` to connect to Bitget's demo trading WebSockets:
-   *
-   * - V2: https://www.bitget.com/api-doc/common/demotrading/websocket
-   * - V3/UTA: https://www.bitget.com/api-doc/uta/guide#demo-trading
-   */
-  demoTrading?: boolean;
-
-  /** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds */
-  recvWindow?: number;
-
-  // Disable ping/pong ws heartbeat mechanism (not recommended)
-  disableHeartbeat?: boolean;
-
-  /** How often to check if the connection is alive */
-  pingInterval?: number;
-
-  /** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
-  pongTimeout?: number;
-
-  /** Delay in milliseconds before respawning the connection */
-  reconnectTimeout?: number;
-
-  requestOptions?: RestClientOptions;
-
-  wsOptions?: {
-    protocols?: string[];
-    agent?: any;
-  } & (
-    | Omit<Partial<WebSocket.ClientOptions>, 'agent'>
-    | Omit<Partial<ClientRequestArgs>, 'agent'>
-  );
-
-  wsUrl?: string;
-
-  /**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
-}
-⋮----
-/** Your API key */
-⋮----
-/** Your API secret */
-⋮----
-/** The passphrase you set when creating the API Key (NOT your account password) */
-⋮----
-/**
-   * Set to `true` to connect to Bitget's demo trading WebSockets:
-   *
-   * - V2: https://www.bitget.com/api-doc/common/demotrading/websocket
-   * - V3/UTA: https://www.bitget.com/api-doc/uta/guide#demo-trading
-   */
-⋮----
-/** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds */
-⋮----
-// Disable ping/pong ws heartbeat mechanism (not recommended)
-⋮----
-/** How often to check if the connection is alive */
-⋮----
-/** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
-⋮----
-/** Delay in milliseconds before respawning the connection */
-⋮----
-/**
-   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
-   *
-   * Look in the examples folder for a demonstration on using node's createHmac instead.
-   */
-⋮----
-export interface WebsocketClientOptions extends WSClientConfigurableOptions {
-  pingInterval: number;
-  pongTimeout: number;
-  reconnectTimeout: number;
-  recvWindow: number;
-  authPrivateConnectionsOnConnect: boolean;
-  authPrivateRequests: boolean;
-}
-
-================
-File: src/types/response/v3/account.ts
-================
-// Account Management Response Types
-import type {
-  CollateralTypeV3,
-  FinancialRecordTypeV3,
-} from '../../request/v3/account.js';
-⋮----
-export interface AccountSymbolConfigV3 {
-  category: string;
-  symbol: string;
-  marginMode: string;
-  leverage: string;
-}
-⋮----
-export interface AccountCoinConfigV3 {
-  coin: string;
-  leverage: string;
-}
-⋮----
-export type AccountPermissionV3 =
-  | 'uta_mgt'
-  | 'uta_trade'
-  | 'withdraw'
-  | 'copy_futures_position'
-  | 'copy_futures_order';
-⋮----
-export interface AccountInfoV3 {
-  userId: string;
-  inviterId: string;
-  /**
-   * Only set when the calling account is a sub-account.
-   * Confirmed by Bitget devs but not yet in their docs: the API returns
-   * parentId as an integer, not only the string shown in the docs.
-   */
-  parentId: string | number;
-  channelCode: string;
-  channel: string;
-  ips: string;
-  /**
-   * Confirmed by Bitget devs but not yet in their docs: permType uses
-   * underscores (read_and_write). readonly is also possible on demo keys.
-   */
-  permType:
-    | 'read-only'
-    | 'read-and-write'
-    | 'read_only'
-    | 'read_and_write'
-    | 'readonly';
-  permissions: AccountPermissionV3[];
-  regisTime: string;
-  traderType?: 'trader' | 'not_trader';
-}
-⋮----
-/**
-   * Only set when the calling account is a sub-account.
-   * Confirmed by Bitget devs but not yet in their docs: the API returns
-   * parentId as an integer, not only the string shown in the docs.
-   */
-⋮----
-/**
-   * Confirmed by Bitget devs but not yet in their docs: permType uses
-   * underscores (read_and_write). readonly is also possible on demo keys.
-   */
-⋮----
-export type AccountLevelV3 = 'basic' | 'advanced' | 'isolated' | 'delta';
-⋮----
-export interface AccountSettingsV3 {
-  uid: string;
-  accountMode: 'unified' | 'hybrid' | 'upgrading' | 'switching';
-  assetMode: string;
-  accountLevel: AccountLevelV3;
-  holdMode: string;
-  stpMode: 'none' | 'cancel_taker' | 'cancel_maker' | 'cancel_both';
-  deltaSwitch?: 'yes' | 'no';
-  repayMode?: 'auto' | 'manual';
-  symbolConfigList: AccountSymbolConfigV3[];
-  coinConfigList: AccountCoinConfigV3[];
-}
-⋮----
-export interface AccountDeltaCoinPositionV3 {
-  coin: string;
-  positionRatio: string;
-}
-⋮----
-/** Delta-neutral mode metrics. Available when deltaSwitch is enabled. */
-export interface AccountDeltaInfoV3 {
-  /** Deprecated, no longer used as a hedge-eligibility criterion */
-  deltaEquityRatio: string;
-  /** Deprecated, no longer used as a hedge-eligibility criterion */
-  deltaThreshold: string;
-  positionThreshold: string;
-  list: AccountDeltaCoinPositionV3[];
-}
-⋮----
-/** Deprecated, no longer used as a hedge-eligibility criterion */
-⋮----
-/** Deprecated, no longer used as a hedge-eligibility criterion */
-⋮----
-export interface AccountAssetV3 {
-  coin: string;
-  equity: string;
-  usdValue: string;
-  balance: string;
-  /** Coin balance before borrowing-related amounts are deducted */
-  balanceOriginal?: string;
-  available: string;
-  debt: string;
-  locked: string;
-  /** Position value in USD */
-  positionValue?: string;
-  /** Account leverage (non-negative) */
-  leverage?: string;
-  /** USDT bonus amount */
-  bonus?: string;
-  /** Interest calculation base */
-  interestBase?: string;
-  /** Platform collateral limit status */
-  collateralLimitStatus?:
-    | 'normal'
-    | 'user_warning'
-    | 'platform_warning'
-    | 'user_limited'
-    | 'platform_limited';
-}
-⋮----
-/** Coin balance before borrowing-related amounts are deducted */
-⋮----
-/** Position value in USD */
-⋮----
-/** Account leverage (non-negative) */
-⋮----
-/** USDT bonus amount */
-⋮----
-/** Interest calculation base */
-⋮----
-/** Platform collateral limit status */
-⋮----
-export interface BorrowResponseV3 {
-  orderId: string;
-  clientOid?: string;
-}
-⋮----
-export interface MaxBorrowableV3 {
-  maxBorrowable: string;
-}
-⋮----
-export interface AccountAssetsV3 {
-  accountEquity: string;
-  usdtEquity: string;
-  btcEquity: string;
-  unrealisedPnl: string;
-  usdtUnrealisedPnl: string;
-  btcUnrealizedPnl: string;
-  effEquity: string;
-  mmr: string;
-  imr: string;
-  mgnRatio: string;
-  positionMgnRatio: string;
-  positionValue?: string;
-  leverage?: string;
-  assets: AccountAssetV3[];
-}
-⋮----
-export interface ConvertRecordV3 {
-  fromCoin: string;
-  fromCoinSize: string;
-  toCoin: string;
-  toCoinSize: string;
-  price: string;
-  ts: string;
-}
-⋮----
-export interface FinancialRecordV3 {
-  category: string;
-  id: string;
-  symbol: string;
-  coin: string;
-  type: FinancialRecordTypeV3;
-  amount: string;
-  fee: string;
-  balance: string;
-  ts: string;
-  /** crossed | isolated */
-  positionType?: string;
-  positionAmount?: string;
-  positionBalance?: string;
-}
-⋮----
-/** crossed | isolated */
-⋮----
-export interface PaymentCoinV3 {
-  coin: string;
-  size: string;
-  amount: string;
-}
-⋮----
-export interface RepayableCoinV3 {
-  coin: string;
-  size: string;
-  amount: string;
-}
-⋮----
-export interface RepayResponseV3 {
-  result: string;
-  repayAmount: string;
-}
-⋮----
-// Sub-account Management Response Types
-⋮----
-export interface CreateSubAccountApiKeyResponseV3 {
-  note: string;
-  apiKey: string;
-  secret: string;
-  type: string;
-  permissions: string[];
-  ips: string[];
-}
-export interface SubAccountApiKeyV3 {
-  apiKey: string;
-  note: string;
-  type: string;
-  permissions: string[];
-  ips: string[];
-  ts?: string;
-}
-⋮----
-export interface UpdateSubAccountApiKeyResponseV3 {
-  note: string;
-  apiKey: string;
-  type: string;
-  permissions: string[];
-  ips: string[];
-}
-⋮----
-export interface CreateSubAccountResponseV3 {
-  username: string;
-  subUid: string;
-  status: string;
-  note: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export interface CreateAgentSubAccountResponseV3 {
-  username: string;
-  subUid: string;
-  apiKey: string;
-  secret: string;
-  note: string;
-  createdTime: string;
-}
-⋮----
-export interface SubAccountV3 {
-  subUid: string;
-  username: string;
-  status: string;
-  accountMode: string;
-  type: 'normal' | 'virtual' | 'custodian' | 'fund_management';
-  note: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export interface WithdrawAddressBookEntryV3 {
-  coin: string;
-  chain: string;
-  address: string;
-  countryCode: string;
-  label: string;
-  memo: string;
-  type: 'regular' | 'EVM' | 'universal' | 'internal';
-  internalType: '' | 'uid' | 'mobile' | 'email';
-  createdTime: string;
-}
-⋮----
-export interface WithdrawAddressBookV3 {
-  addressList: WithdrawAddressBookEntryV3[];
-  cursor?: string;
-}
-⋮----
-// Transfer Response Types
-⋮----
-export interface AllSymbolFeeRateV3 {
-  symbol: string;
-  makerFeeRate: string;
-  takerFeeRate: string;
-}
-⋮----
-export interface TransferResponseV3 {
-  transferId: string;
-  clientOid?: string;
-}
-⋮----
-export interface SubTransferRecordV3 {
-  transferId: string;
-  oldTransferId?: string;
-  fromType: string;
-  toType: string;
-  amount: string;
-  coin: string;
-  fromUserId: string;
-  toUserId: string;
-  status: string;
-  clientOid: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export interface SubUnifiedAssetV3 {
-  coin: string;
-  equity: string;
-  usdValue: string;
-  balance: string;
-  available: string;
-  debt: string;
-  locked: string;
-}
-⋮----
-export interface SubUnifiedAssetV3 {
-  subUid: string;
-  cursor: string;
-  assets: SubUnifiedAssetV3[];
-}
-⋮----
-export interface GetFeeRateResponseV3 {
-  makerFeeRate: string;
-  takerFeeRate: string;
-}
-⋮----
-export interface FundingAssetV3 {
-  coin: string;
-  available: string;
-  frozen: string;
-  balance: string;
-}
-⋮----
-// Deposit Response Types
-⋮----
-export interface DepositAddressV3 {
-  address: string;
-  chain: string;
-  coin: string;
-  tag: string;
-  url: string;
-}
-⋮----
-export interface DepositRecordV3 {
-  orderId: string;
-  recordId: string;
-  coin: string;
-  type: 'deposit';
-  dest: 'on_chain' | 'internal_transfer';
-  size: string;
-  status: 'pending' | 'success' | 'fail';
-  fromAddress: string;
-  toAddress: string;
-  chain: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-// Withdraw Response Types
-⋮----
-export interface WithdrawResponseV3 {
-  orderId: string;
-  clientOid: string;
-}
-⋮----
-export interface WithdrawRecordV3 {
-  orderId: string;
-  clientOid: string;
-  recordId: string;
-  coin: string;
-  type: 'withdraw';
-  dest: 'on_chain' | 'internal_transfer';
-  size: string;
-  status: 'pending' | 'success' | 'fail';
-  fromAddress: string;
-  toAddress: string;
-  chain: string;
-  fee: string;
-  confirm: string;
-  tag: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export interface MaxTransferableV3 {
-  coin: string;
-  maxTransfer: string;
-  borrowMaxTransfer: string;
-}
-⋮----
-export interface OpenInterestLimitV3 {
-  symbol: string;
-  singleUserLimit: string;
-  masterSubLimit: string;
-  marketMakerLimit: string;
-}
-⋮----
-export interface TaxRecordV3 {
-  id: string;
-  coin: string;
-  type: string;
-  amount: string;
-  fee: string;
-  balance: string;
-  ts: string;
-}
-⋮----
-export interface CollateralTypeConfigV3 {
-  collateralType: CollateralTypeV3;
-  /** Returned when collateralType=custom */
-  collateralCoins?: string;
-}
-⋮----
-/** Returned when collateralType=custom */
-⋮----
-export interface CustomCollateralCoinV3 {
-  collateralCoin: string;
-}
-⋮----
-export interface PreSetLeverageV3 {
-  estMaxOpen?: string;
-  estMaxBorrowable?: string;
-  requiredMargin: string;
-  marginChange: string;
-}
-⋮----
-export interface MaxWithdrawalV3 {
-  coin: string;
-  otcMaxWithdrawal: string;
-  spotMaxWithdrawal: string;
-  utaMaxWithdrawal: string;
-  totalMaxWithdrawal: string;
-  /** Frozen asset value in USDT, already deducted from the max withdrawable amount */
-  frozenValue?: string;
-}
-⋮----
-/** Frozen asset value in USDT, already deducted from the max withdrawable amount */
-⋮----
-export interface MovePositionOrderResultV3 {
-  orderId: string;
-  clientOid: string;
-  code: string;
-  msg: string;
-}
-⋮----
-export interface MovePositionsResponseV3 {
-  closePosition: MovePositionOrderResultV3[];
-  openPosition: MovePositionOrderResultV3[];
-}
-⋮----
-export interface MovePositionHistoryV3 {
-  category: string;
-  fromUid: string;
-  toUid: string;
-  orderId: string;
-  openExecId: string;
-  closeExecId: string;
-  symbol: string;
-  posSide: 'long' | 'short';
-  qty: string;
-  price: string;
-  status: 'processing' | 'completed' | 'failed';
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-export interface EligibleSymbolV3 {
-  symbol: string;
-  category: string;
-  baseCoin: string;
-  quoteCoin: string;
-  symbolType?: string;
-  buyLimitPriceRatio: string;
-  sellLimitPriceRatio: string;
-  minOrderQty: string;
-  maxOrderQty: string;
-  pricePrecision: string;
-  quantityPrecision: string;
-  quotePrecision: string;
-  minOrderAmount: string;
-  maxSymbolOrderNum: string;
-  maxProductOrderNum: string;
-  status: string;
-  maintainTime: string;
-  areaSymbol?: string;
-  maxPositionNum?: string;
-  isReality?: string;
-  launchTime?: string;
-}
-⋮----
-export interface EligibleMarginTierItemV3 {
-  tier: string;
-  minTierValue: string;
-  maxTierValue: string;
-  leverage: string;
-  mmr: string;
-}
-⋮----
-export interface EligibleMarginTierV3 {
-  coin: string;
-  tiers: EligibleMarginTierItemV3[];
-}
-⋮----
-export interface EligibleLoanInfoV3 {
-  limit: string;
-  masterSubLimit: string;
-  /** Bitget spelling */
-  platformRemaingQuota: string;
-}
-⋮----
-/** Bitget spelling */
-⋮----
-export interface EligibleDiscountRateTierV3 {
-  tierStartValue: string;
-  discountRate: string;
-}
-⋮----
-export interface EligibleDiscountRateV3 {
-  coin: string;
-  list: EligibleDiscountRateTierV3[];
-}
-⋮----
-export interface FundingFinancialRecordV3 {
-  id: string;
-  coin: string;
-  groupType: string;
-  type: string;
-  amount: string;
-  balance: string;
-  ts: string;
-}
-⋮----
-export interface SmallAssetFeeDetailV3 {
-  feeRate?: string;
-  fee?: string;
-  feeCoin?: string;
-}
-⋮----
-export interface SmallAssetV3 {
-  coin: string;
-  available?: string;
-  estimatedCoin?: string;
-  estimatedAmount?: string;
-  feeDetail?: SmallAssetFeeDetailV3;
-  cTime?: string;
-  size?: string;
-  usdtValue?: string;
-}
-⋮----
-export interface SmallAssetsTradeResponseV3 {
-  accountType?: 'uta' | 'funding';
-  fromCoin?: string;
-  toCoin?: string;
-  orderId?: string;
-  result?: string;
-}
-⋮----
-export interface SmallAssetsHistoryItemV3 {
-  accountType?: 'uta' | 'funding';
-  orderId?: string;
-  fromCoin?: string;
-  fromAmount?: string;
-  fromCoinPrice?: string;
-  fromCoinSize?: string;
-  toCoin?: string;
-  toAmount?: string;
-  toCoinPrice?: string;
-  toCoinSize?: string;
-  feeDetail?: SmallAssetFeeDetailV3;
-  status?: string;
-  createdTime?: string;
-  ts?: string;
-}
-⋮----
-export interface RateLimitQuotaItemV3 {
-  uid: string;
-  quota: string;
-}
-⋮----
-export interface RateLimitQuotaV3 {
-  category: 'spot' | 'futures' | string;
-  quotaList: RateLimitQuotaItemV3[];
-  masterSubQuota: string;
-  masterSubCap: string;
-  cursor: string;
-}
-⋮----
-export interface StpGroupMemberV3 {
-  uid: string;
-  joinedTime: string;
-}
-⋮----
-export interface StpGroupV3 {
-  groupId: string;
-  groupName: string;
-  createdTime: string;
-  members?: StpGroupMemberV3[];
-}
-⋮----
-export interface StpGroupListV3 {
-  groups: StpGroupV3[];
-}
-⋮----
-export interface CreateStpGroupResponseV3 {
-  groupId: string;
-  groupName: string;
-  createdTime: string;
-}
-⋮----
-export interface StpGroupUidResultV3 {
-  uid: string;
-}
-⋮----
-export interface StpGroupMembersResponseV3 {
-  createdTime: string;
-  successUids: StpGroupUidResultV3[];
-  failedUids: StpGroupUidResultV3[];
 }
 
 ================
@@ -19039,73 +17964,317 @@ export interface FuturesAccountLongShortV3 {
 }
 
 ================
-File: src/types/websockets/ws-api-request.ts
+File: src/types/websockets/ws-general.ts
 ================
-import type { FuturesMarginModeV3 } from '../request/v3/trade.js';
+import type { ClientRequestArgs } from 'http';
+import WebSocket from 'isomorphic-ws';
 ⋮----
-export interface WSAPIPlaceOrderRequestV3 {
-  symbol: string;
-  orderType: 'limit' | 'market';
-  qty: string;
-  price?: string;
-  side: 'buy' | 'sell';
-  posSide?: 'long' | 'short';
-  timeInForce?: 'gtc' | 'ioc' | 'fok' | 'post_only' | 'rpi';
-  reduceOnly?: 'YES' | 'NO'; // Note: reduceOnly is not supported for batch place WS API. Might be supported starting late Q4 2025, but not supported yet.
-  /** Futures only. Defaults to crossed */
-  marginMode?: FuturesMarginModeV3;
-  clientOid?: string;
-  stpMode?: 'none' | 'cancel_taker' | 'cancel_maker' | 'cancel_both';
-  tpTriggerBy?: 'market' | 'mark';
-  slTriggerBy?: 'market' | 'mark';
-  takeProfit?: string;
-  stopLoss?: string;
-  tpOrderType?: 'limit' | 'market';
-  slOrderType?: 'limit' | 'market';
-  tpLimitPrice?: string;
-  slLimitPrice?: string;
-  /** Order TTL in ms [10, 60000]. Sets the envelope requestTime to String(Date.now()) unless overridden via requestFlags.requestTime */
-  receiveWindow?: string;
-  /** Spot only. Default: no */
-  autoBorrow?: 'yes' | 'no';
-  /** Limit orders only. no rejects a price outside the band (default). yes clamps it */
-  pxAmendType?: 'yes' | 'no';
-  /** Limit orders only. queue1, queue5, counterparty1, or counterparty5. Ignored for market orders */
-  bboLevel?: 'queue1' | 'queue5' | 'counterparty1' | 'counterparty5';
-  /** Market orders only. Decimal, default 0.02, range 0.01-0.05 */
-  slippageTolerance?: string;
-  /**
-   * rToken routing. Accepted: internal_market | lit_market. Omit for default.
-   * internal_market = on-exchange only; lit_market = broker only.
-   * Omit / default = internal first, then broker. Ignored for non-rToken symbols.
-   * Live since 5 Nov 2026.
-   */
-  venue?: 'internal_market' | 'lit_market';
-  /** rToken time in force. gtd (default) or gtc (90 days). */
-  rTokenTimeInForce?: 'gtd' | 'gtc';
-}
+import { RestClientOptions } from '../../util/requestUtils.js';
+import { WS_KEY_MAP } from '../../util/websocket-util.js';
+import { FuturesProductTypeV2 } from '../request/shared.js';
 ⋮----
-reduceOnly?: 'YES' | 'NO'; // Note: reduceOnly is not supported for batch place WS API. Might be supported starting late Q4 2025, but not supported yet.
-/** Futures only. Defaults to crossed */
+export type BitgetInstType = 'SP' | 'SPBL' | 'MC' | 'UMCBL' | 'DMCBL';
+export type BitgetInstTypeV2 = 'SPOT' | FuturesProductTypeV2;
+export type BitgetInstTypeV3 =
+  | 'UTA' // for account-level topics
+  | 'uta'
+  | 'spot'
+  | 'usdt-futures'
+  | 'coin-futures'
+  | 'usdc-futures';
 ⋮----
-/** Order TTL in ms [10, 60000]. Sets the envelope requestTime to String(Date.now()) unless overridden via requestFlags.requestTime */
-⋮----
-/** Spot only. Default: no */
-⋮----
-/** Limit orders only. no rejects a price outside the band (default). yes clamps it */
-⋮----
-/** Limit orders only. queue1, queue5, counterparty1, or counterparty5. Ignored for market orders */
-⋮----
-/** Market orders only. Decimal, default 0.02, range 0.01-0.05 */
+| 'UTA' // for account-level topics
 ⋮----
 /**
-   * rToken routing. Accepted: internal_market | lit_market. Omit for default.
-   * internal_market = on-exchange only; lit_market = broker only.
-   * Omit / default = internal first, then broker. Ignored for non-rToken symbols.
-   * Live since 5 Nov 2026.
+ *
+ * V1  list of topics for WebSocket consumers
+ *
+ */
+⋮----
+export type WsPublicSpotTopic =
+  | 'ticker'
+  | 'candle1W'
+  | 'candle1D'
+  | 'candle12H'
+  | 'candle4H'
+  | 'candle1H'
+  | 'candle30m'
+  | 'candle15m'
+  | 'candle5m'
+  | 'candle1m'
+  | 'books'
+  | 'books5'
+  | 'trade';
+⋮----
+// Futures currently has the same public topics as spot
+export type WsPublicFuturesTopic = WsPublicSpotTopic;
+export type WsPrivateSpotTopic = 'account' | 'orders';
+⋮----
+export type WsPrivateFuturesTopic =
+  | 'account'
+  | 'positions'
+  | 'orders'
+  | 'ordersAlgo';
+⋮----
+export type WsPublicTopic = WsPublicSpotTopic | WsPublicFuturesTopic;
+⋮----
+export type WsPrivateTopic = WsPrivateSpotTopic | WsPrivateFuturesTopic;
+export type WsTopic = WsPublicTopic | WsPrivateTopic;
+⋮----
+/**
+ *
+ * V2 list of topics for WebSocket consumers
+ *
+ * Spot/futures candle and trade channels send only action=update, without a
+ * subscription snapshot, from 4 Nov 2026 on demo; live expected 17 Nov 2026.
+ * Use the corresponding REST API for historical candles and trades.
+ * https://www.bitget.com/docs/classic/changelog/2026-11
+ */
+⋮----
+export type WsPublicTopicV2 =
+  | 'index-price' // margin only
+  | 'ticker'
+  | 'candle1m'
+  | 'candle5m'
+  | 'candle15m'
+  | 'candle30m'
+  | 'candle1H'
+  | 'candle4H'
+  | 'candle6H'
+  | 'candle12H'
+  | 'candle1D'
+  | 'candle3D'
+  | 'candle1W'
+  | 'candle1M'
+  | 'candle6Hutc'
+  | 'candle12Hutc'
+  | 'candle1Dutc'
+  | 'candle3Dutc'
+  | 'candle1Wutc'
+  | 'candle1Mutc'
+  | 'trade'
+  | 'books'
+  | 'books1'
+  | 'books5'
+  | 'books15';
+⋮----
+| 'index-price' // margin only
+⋮----
+// Also update PRIVATE_TOPICS_V2 if this is updated
+export type WSPrivateTopicFuturesV2 =
+  | 'positions'
+  | 'orders-algo'
+  | 'positions-history';
+⋮----
+// Also update PRIVATE_TOPICS_V2 if this is updated
+export type WSPrivateTopicMarginV2 =
+  | 'orders-crossed'
+  | 'account-crossed'
+  | 'account-isolated'
+  | 'orders-isolated';
+⋮----
+// Also update PRIVATE_TOPICS_V2 if this is updated
+export type WsPrivateTopicV2 =
+  | 'account'
+  | 'orders'
+  | WSPrivateTopicFuturesV2
+  | WSPrivateTopicMarginV2;
+⋮----
+export type WsTopicV2 = WsPublicTopicV2 | WsPrivateTopicV2;
+⋮----
+/**
+ *
+ * V3 / UTA list of topics for WebSocket consumers
+ *
+ * kline and publicTrade send only action=update, without a subscription snapshot,
+ * from 4 Nov 2026 on demo; live expected 17 Nov 2026.
+ * Use the corresponding REST API for historical candles and trades.
+ * https://www.bitget.com/docs/uta/update-preview
+ */
+export type WsPublicTopicV3 =
+  | 'ticker'
+  | 'kline'
+  | 'books'
+  | 'books1'
+  | 'books5'
+  | 'books50'
+  | 'publicTrade'
+  /** Futures public liquidations. Optional payload.symbol filters to that symbol */
+  | 'liquidation'
+  | 'instruments'
+  | 'open-interest-limit'
+  | 'position-tier'
+  | 'funding-rate'
+  | 'margin-loan'
+  | 'margin-coins';
+⋮----
+/** Futures public liquidations. Optional payload.symbol filters to that symbol */
+⋮----
+// Also update PRIVATE_TOPICS_V3 if this is updated.
+// `order` includes venue and rTokenTimeInForce for rToken orders.
+export type WsPrivateTopicV3 =
+  | 'account'
+  | 'position'
+  | 'fill'
+  | 'fast-fill'
+  | 'order'
+  | 'strategy-order'
+  | 'reality-orderbook'
+  | 'reality-orderbook-segmented'
+  /** Platform-wide rToken fills (not your own). Requires API key authentication and BD whitelist access */
+  | 'reality-fills';
+⋮----
+/** Platform-wide rToken fills (not your own). Requires API key authentication and BD whitelist access */
+⋮----
+export type WsTopicV3 = WsPublicTopicV3 | WsPrivateTopicV3;
+⋮----
+/** This is used to differentiate between each of the available websocket streams */
+export type WsKey = (typeof WS_KEY_MAP)[keyof typeof WS_KEY_MAP];
+⋮----
+/**
+ * Event args for subscribing/unsubscribing
+ */
+⋮----
+export interface WsTopicSubscribeEventArgs {
+  instType: BitgetInstType;
+  channel: WsTopic;
+  instId?: string;
+}
+⋮----
+export type WsTopicSubscribePublicArgsV2 = {
+  instType: BitgetInstTypeV2;
+  channel: WsPublicTopicV2;
+  /** The symbol, e.g. "BTCUSDT" */
+  instId: string;
+};
+⋮----
+/** The symbol, e.g. "BTCUSDT" */
+⋮----
+export type WsInstIdChannelsV2 =
+  | 'orders'
+  | WSPrivateTopicFuturesV2
+  | 'orders-crossed'
+  | 'orders-isolated';
+⋮----
+export type WsTopicSubscribePrivateInstIdArgsV2 = {
+  instType: BitgetInstTypeV2;
+  channel: WsInstIdChannelsV2;
+  /** The symbol, e.g. "BTCUSDT" */
+  instId?: string;
+};
+⋮----
+/** The symbol, e.g. "BTCUSDT" */
+⋮----
+export type WsCoinChannelsV2 =
+  | 'account'
+  | 'account-crossed'
+  | 'account-isolated';
+⋮----
+export type WsTopicSubscribePrivateCoinArgsV2 = {
+  instType: BitgetInstTypeV2;
+  channel: WsCoinChannelsV2;
+  coin: 'default' | string;
+};
+⋮----
+export type WsTopicSubscribePrivateArgsV2 =
+  | WsTopicSubscribePrivateInstIdArgsV2
+  | WsTopicSubscribePrivateCoinArgsV2;
+⋮----
+export type WsTopicSubscribeEventArgsV2 =
+  | WsTopicSubscribePublicArgsV2
+  | WsTopicSubscribePrivateArgsV2;
+⋮----
+/** General configuration for the WebsocketClient */
+export interface WSClientConfigurableOptions {
+  /** Your API key */
+  apiKey?: string;
+
+  /** Your API secret */
+  apiSecret?: string;
+
+  /** The passphrase you set when creating the API Key (NOT your account password) */
+  apiPass?: string;
+
+  /**
+   * Set to `true` to connect to Bitget's demo trading WebSockets:
+   *
+   * - V2: https://www.bitget.com/api-doc/common/demotrading/websocket
+   * - V3/UTA: https://www.bitget.com/api-doc/uta/guide#demo-trading
+   */
+  demoTrading?: boolean;
+
+  /** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds */
+  recvWindow?: number;
+
+  // Disable ping/pong ws heartbeat mechanism (not recommended)
+  disableHeartbeat?: boolean;
+
+  /** How often to check if the connection is alive */
+  pingInterval?: number;
+
+  /** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
+  pongTimeout?: number;
+
+  /** Delay in milliseconds before respawning the connection */
+  reconnectTimeout?: number;
+
+  requestOptions?: RestClientOptions;
+
+  wsOptions?: {
+    protocols?: string[];
+    agent?: any;
+  } & (
+    | Omit<Partial<WebSocket.ClientOptions>, 'agent'>
+    | Omit<Partial<ClientRequestArgs>, 'agent'>
+  );
+
+  wsUrl?: string;
+
+  /**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+  customSignMessageFn?: (message: string, secret: string) => Promise<string>;
+}
+⋮----
+/** Your API key */
+⋮----
+/** Your API secret */
+⋮----
+/** The passphrase you set when creating the API Key (NOT your account password) */
+⋮----
+/**
+   * Set to `true` to connect to Bitget's demo trading WebSockets:
+   *
+   * - V2: https://www.bitget.com/api-doc/common/demotrading/websocket
+   * - V3/UTA: https://www.bitget.com/api-doc/uta/guide#demo-trading
    */
 ⋮----
-/** rToken time in force. gtd (default) or gtc (90 days). */
+/** Define a recv window when preparing a private websocket signature. This is in milliseconds, so 5000 == 5 seconds */
+⋮----
+// Disable ping/pong ws heartbeat mechanism (not recommended)
+⋮----
+/** How often to check if the connection is alive */
+⋮----
+/** How long to wait for a pong (heartbeat reply) before assuming the connection is dead */
+⋮----
+/** Delay in milliseconds before respawning the connection */
+⋮----
+/**
+   * Allows you to provide a custom "signMessage" function, e.g. to use node's much faster createHmac method
+   *
+   * Look in the examples folder for a demonstration on using node's createHmac instead.
+   */
+⋮----
+export interface WebsocketClientOptions extends WSClientConfigurableOptions {
+  pingInterval: number;
+  pongTimeout: number;
+  reconnectTimeout: number;
+  recvWindow: number;
+  authPrivateConnectionsOnConnect: boolean;
+  authPrivateRequests: boolean;
+}
 
 ================
 File: src/types/request/v3/account.ts
@@ -19820,6 +18989,1405 @@ export interface StpGroupMembersRequestV3 {
 }
 ⋮----
 /** Comma-separated sub-account UIDs. Max 50. */
+
+================
+File: src/types/response/v3/account.ts
+================
+// Account Management Response Types
+import type {
+  CollateralTypeV3,
+  FinancialRecordTypeV3,
+} from '../../request/v3/account.js';
+⋮----
+export interface AccountSymbolConfigV3 {
+  category: string;
+  symbol: string;
+  marginMode: string;
+  leverage: string;
+}
+⋮----
+export interface AccountCoinConfigV3 {
+  coin: string;
+  leverage: string;
+}
+⋮----
+export type AccountPermissionV3 =
+  | 'uta_mgt'
+  | 'uta_trade'
+  | 'withdraw'
+  | 'copy_futures_position'
+  | 'copy_futures_order';
+⋮----
+export interface AccountInfoV3 {
+  userId: string;
+  inviterId: string;
+  /**
+   * Only set when the calling account is a sub-account.
+   * Confirmed by Bitget devs but not yet in their docs: the API returns
+   * parentId as an integer, not only the string shown in the docs.
+   */
+  parentId: string | number;
+  channelCode: string;
+  channel: string;
+  ips: string;
+  /**
+   * Confirmed by Bitget devs but not yet in their docs: permType uses
+   * underscores (read_and_write). readonly is also possible on demo keys.
+   */
+  permType:
+    | 'read-only'
+    | 'read-and-write'
+    | 'read_only'
+    | 'read_and_write'
+    | 'readonly';
+  permissions: AccountPermissionV3[];
+  regisTime: string;
+  traderType?: 'trader' | 'not_trader';
+}
+⋮----
+/**
+   * Only set when the calling account is a sub-account.
+   * Confirmed by Bitget devs but not yet in their docs: the API returns
+   * parentId as an integer, not only the string shown in the docs.
+   */
+⋮----
+/**
+   * Confirmed by Bitget devs but not yet in their docs: permType uses
+   * underscores (read_and_write). readonly is also possible on demo keys.
+   */
+⋮----
+export type AccountLevelV3 = 'basic' | 'advanced' | 'isolated' | 'delta';
+⋮----
+export interface AccountSettingsV3 {
+  uid: string;
+  accountMode: 'unified' | 'hybrid' | 'upgrading' | 'switching';
+  assetMode: string;
+  accountLevel: AccountLevelV3;
+  holdMode: string;
+  stpMode: 'none' | 'cancel_taker' | 'cancel_maker' | 'cancel_both';
+  deltaSwitch?: 'yes' | 'no';
+  repayMode?: 'auto' | 'manual';
+  symbolConfigList: AccountSymbolConfigV3[];
+  coinConfigList: AccountCoinConfigV3[];
+}
+⋮----
+export interface AccountDeltaCoinPositionV3 {
+  coin: string;
+  positionRatio: string;
+}
+⋮----
+/** Delta-neutral mode metrics. Available when deltaSwitch is enabled. */
+export interface AccountDeltaInfoV3 {
+  /** Deprecated, no longer used as a hedge-eligibility criterion */
+  deltaEquityRatio: string;
+  /** Deprecated, no longer used as a hedge-eligibility criterion */
+  deltaThreshold: string;
+  positionThreshold: string;
+  list: AccountDeltaCoinPositionV3[];
+}
+⋮----
+/** Deprecated, no longer used as a hedge-eligibility criterion */
+⋮----
+/** Deprecated, no longer used as a hedge-eligibility criterion */
+⋮----
+export interface AccountAssetV3 {
+  coin: string;
+  equity: string;
+  usdValue: string;
+  balance: string;
+  /** Coin balance before borrowing-related amounts are deducted */
+  balanceOriginal?: string;
+  available: string;
+  debt: string;
+  locked: string;
+  /** Position value in USD */
+  positionValue?: string;
+  /** Account leverage (non-negative) */
+  leverage?: string;
+  /** USDT bonus amount */
+  bonus?: string;
+  /** Interest calculation base */
+  interestBase?: string;
+  /** Platform collateral limit status */
+  collateralLimitStatus?:
+    | 'normal'
+    | 'user_warning'
+    | 'platform_warning'
+    | 'user_limited'
+    | 'platform_limited';
+}
+⋮----
+/** Coin balance before borrowing-related amounts are deducted */
+⋮----
+/** Position value in USD */
+⋮----
+/** Account leverage (non-negative) */
+⋮----
+/** USDT bonus amount */
+⋮----
+/** Interest calculation base */
+⋮----
+/** Platform collateral limit status */
+⋮----
+export interface BorrowResponseV3 {
+  orderId: string;
+  clientOid?: string;
+}
+⋮----
+export interface MaxBorrowableV3 {
+  maxBorrowable: string;
+}
+⋮----
+export interface AccountAssetsV3 {
+  accountEquity: string;
+  usdtEquity: string;
+  btcEquity: string;
+  unrealisedPnl: string;
+  usdtUnrealisedPnl: string;
+  btcUnrealizedPnl: string;
+  effEquity: string;
+  mmr: string;
+  imr: string;
+  mgnRatio: string;
+  positionMgnRatio: string;
+  positionValue?: string;
+  leverage?: string;
+  assets: AccountAssetV3[];
+}
+⋮----
+export interface ConvertRecordV3 {
+  fromCoin: string;
+  fromCoinSize: string;
+  toCoin: string;
+  toCoinSize: string;
+  price: string;
+  ts: string;
+}
+⋮----
+export interface FinancialRecordV3 {
+  category: string;
+  id: string;
+  symbol: string;
+  coin: string;
+  type: FinancialRecordTypeV3;
+  amount: string;
+  fee: string;
+  balance: string;
+  ts: string;
+  /** crossed | isolated */
+  positionType?: string;
+  positionAmount?: string;
+  positionBalance?: string;
+}
+⋮----
+/** crossed | isolated */
+⋮----
+export interface PaymentCoinV3 {
+  coin: string;
+  size: string;
+  amount: string;
+}
+⋮----
+export interface RepayableCoinV3 {
+  coin: string;
+  size: string;
+  amount: string;
+}
+⋮----
+export interface RepayResponseV3 {
+  result: string;
+  repayAmount: string;
+}
+⋮----
+// Sub-account Management Response Types
+⋮----
+export interface CreateSubAccountApiKeyResponseV3 {
+  note: string;
+  apiKey: string;
+  secret: string;
+  type: string;
+  permissions: string[];
+  ips: string[];
+}
+export interface SubAccountApiKeyV3 {
+  apiKey: string;
+  note: string;
+  type: string;
+  permissions: string[];
+  ips: string[];
+  ts?: string;
+}
+⋮----
+export interface UpdateSubAccountApiKeyResponseV3 {
+  note: string;
+  apiKey: string;
+  type: string;
+  permissions: string[];
+  ips: string[];
+}
+⋮----
+export interface CreateSubAccountResponseV3 {
+  username: string;
+  subUid: string;
+  status: string;
+  note: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+export interface CreateAgentSubAccountResponseV3 {
+  username: string;
+  subUid: string;
+  apiKey: string;
+  secret: string;
+  note: string;
+  createdTime: string;
+}
+⋮----
+export interface SubAccountV3 {
+  subUid: string;
+  username: string;
+  status: string;
+  accountMode: string;
+  type: 'normal' | 'virtual' | 'custodian' | 'fund_management';
+  note: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+export interface WithdrawAddressBookEntryV3 {
+  coin: string;
+  chain: string;
+  address: string;
+  countryCode: string;
+  label: string;
+  memo: string;
+  type: 'regular' | 'EVM' | 'universal' | 'internal';
+  internalType: '' | 'uid' | 'mobile' | 'email';
+  createdTime: string;
+}
+⋮----
+export interface WithdrawAddressBookV3 {
+  addressList: WithdrawAddressBookEntryV3[];
+  cursor?: string;
+}
+⋮----
+// Transfer Response Types
+⋮----
+export interface AllSymbolFeeRateV3 {
+  symbol: string;
+  makerFeeRate: string;
+  takerFeeRate: string;
+}
+⋮----
+export interface TransferResponseV3 {
+  transferId: string;
+  clientOid?: string;
+}
+⋮----
+export interface SubTransferRecordV3 {
+  transferId: string;
+  oldTransferId?: string;
+  fromType: string;
+  toType: string;
+  amount: string;
+  coin: string;
+  fromUserId: string;
+  toUserId: string;
+  status: string;
+  clientOid: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+export interface SubUnifiedAssetV3 {
+  coin: string;
+  equity: string;
+  usdValue: string;
+  balance: string;
+  available: string;
+  debt: string;
+  locked: string;
+}
+⋮----
+export interface SubUnifiedAssetV3 {
+  subUid: string;
+  cursor: string;
+  assets: SubUnifiedAssetV3[];
+}
+⋮----
+export interface GetFeeRateResponseV3 {
+  makerFeeRate: string;
+  takerFeeRate: string;
+}
+⋮----
+export interface FundingAssetV3 {
+  coin: string;
+  available: string;
+  frozen: string;
+  balance: string;
+}
+⋮----
+// Deposit Response Types
+⋮----
+export interface DepositAddressV3 {
+  address: string;
+  chain: string;
+  coin: string;
+  tag: string;
+  url: string;
+}
+⋮----
+export interface DepositRecordV3 {
+  orderId: string;
+  recordId: string;
+  coin: string;
+  type: 'deposit';
+  dest: 'on_chain' | 'internal_transfer';
+  size: string;
+  status: 'pending' | 'success' | 'fail';
+  fromAddress: string;
+  toAddress: string;
+  chain: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+// Withdraw Response Types
+⋮----
+export interface WithdrawResponseV3 {
+  orderId: string;
+  clientOid: string;
+}
+⋮----
+export interface WithdrawRecordV3 {
+  orderId: string;
+  clientOid: string;
+  recordId: string;
+  coin: string;
+  type: 'withdraw';
+  dest: 'on_chain' | 'internal_transfer';
+  size: string;
+  status: 'pending' | 'success' | 'fail';
+  fromAddress: string;
+  toAddress: string;
+  chain: string;
+  fee: string;
+  confirm: string;
+  tag: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+export interface MaxTransferableV3 {
+  coin: string;
+  maxTransfer: string;
+  borrowMaxTransfer: string;
+}
+⋮----
+export interface OpenInterestLimitV3 {
+  symbol: string;
+  singleUserLimit: string;
+  masterSubLimit: string;
+  marketMakerLimit: string;
+}
+⋮----
+export interface TaxRecordV3 {
+  id: string;
+  coin: string;
+  type: string;
+  amount: string;
+  fee: string;
+  balance: string;
+  ts: string;
+}
+⋮----
+export interface CollateralTypeConfigV3 {
+  collateralType: CollateralTypeV3;
+  /** Returned when collateralType=custom */
+  collateralCoins?: string;
+}
+⋮----
+/** Returned when collateralType=custom */
+⋮----
+export interface CustomCollateralCoinV3 {
+  collateralCoin: string;
+}
+⋮----
+export interface PreSetLeverageV3 {
+  estMaxOpen?: string;
+  estMaxBorrowable?: string;
+  requiredMargin: string;
+  marginChange: string;
+}
+⋮----
+export interface MaxWithdrawalV3 {
+  coin: string;
+  otcMaxWithdrawal: string;
+  spotMaxWithdrawal: string;
+  utaMaxWithdrawal: string;
+  totalMaxWithdrawal: string;
+  /** Frozen asset value in USDT, already deducted from the max withdrawable amount */
+  frozenValue?: string;
+}
+⋮----
+/** Frozen asset value in USDT, already deducted from the max withdrawable amount */
+⋮----
+export interface MovePositionOrderResultV3 {
+  orderId: string;
+  clientOid: string;
+  code: string;
+  msg: string;
+}
+⋮----
+export interface MovePositionsResponseV3 {
+  closePosition: MovePositionOrderResultV3[];
+  openPosition: MovePositionOrderResultV3[];
+}
+⋮----
+export interface MovePositionHistoryV3 {
+  category: string;
+  fromUid: string;
+  toUid: string;
+  orderId: string;
+  openExecId: string;
+  closeExecId: string;
+  symbol: string;
+  posSide: 'long' | 'short';
+  qty: string;
+  price: string;
+  status: 'processing' | 'completed' | 'failed';
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+export interface EligibleSymbolV3 {
+  symbol: string;
+  category: string;
+  baseCoin: string;
+  quoteCoin: string;
+  symbolType?: string;
+  buyLimitPriceRatio: string;
+  sellLimitPriceRatio: string;
+  minOrderQty: string;
+  maxOrderQty: string;
+  pricePrecision: string;
+  quantityPrecision: string;
+  quotePrecision: string;
+  minOrderAmount: string;
+  maxSymbolOrderNum: string;
+  maxProductOrderNum: string;
+  status: string;
+  maintainTime: string;
+  areaSymbol?: string;
+  maxPositionNum?: string;
+  isReality?: string;
+  launchTime?: string;
+}
+⋮----
+export interface EligibleMarginTierItemV3 {
+  tier: string;
+  minTierValue: string;
+  maxTierValue: string;
+  leverage: string;
+  mmr: string;
+}
+⋮----
+export interface EligibleMarginTierV3 {
+  coin: string;
+  tiers: EligibleMarginTierItemV3[];
+}
+⋮----
+export interface EligibleLoanInfoV3 {
+  limit: string;
+  masterSubLimit: string;
+  /** Bitget spelling */
+  platformRemaingQuota: string;
+}
+⋮----
+/** Bitget spelling */
+⋮----
+export interface EligibleDiscountRateTierV3 {
+  tierStartValue: string;
+  discountRate: string;
+}
+⋮----
+export interface EligibleDiscountRateV3 {
+  coin: string;
+  list: EligibleDiscountRateTierV3[];
+}
+⋮----
+export interface FundingFinancialRecordV3 {
+  id: string;
+  coin: string;
+  groupType: string;
+  type: string;
+  amount: string;
+  balance: string;
+  ts: string;
+}
+⋮----
+export interface SmallAssetFeeDetailV3 {
+  feeRate?: string;
+  fee?: string;
+  feeCoin?: string;
+}
+⋮----
+export interface SmallAssetV3 {
+  coin: string;
+  available?: string;
+  estimatedCoin?: string;
+  estimatedAmount?: string;
+  feeDetail?: SmallAssetFeeDetailV3;
+  cTime?: string;
+  size?: string;
+  usdtValue?: string;
+}
+⋮----
+export interface SmallAssetsTradeResponseV3 {
+  accountType?: 'uta' | 'funding';
+  fromCoin?: string;
+  toCoin?: string;
+  orderId?: string;
+  result?: string;
+}
+⋮----
+export interface SmallAssetsHistoryItemV3 {
+  accountType?: 'uta' | 'funding';
+  orderId?: string;
+  fromCoin?: string;
+  fromAmount?: string;
+  fromCoinPrice?: string;
+  fromCoinSize?: string;
+  toCoin?: string;
+  toAmount?: string;
+  toCoinPrice?: string;
+  toCoinSize?: string;
+  feeDetail?: SmallAssetFeeDetailV3;
+  status?: string;
+  createdTime?: string;
+  ts?: string;
+}
+⋮----
+export interface RateLimitQuotaItemV3 {
+  uid: string;
+  quota: string;
+}
+⋮----
+export interface RateLimitQuotaV3 {
+  category: 'spot' | 'futures' | string;
+  quotaList: RateLimitQuotaItemV3[];
+  masterSubQuota: string;
+  masterSubCap: string;
+  cursor: string;
+}
+⋮----
+export interface StpGroupMemberV3 {
+  uid: string;
+  joinedTime: string;
+}
+⋮----
+export interface StpGroupV3 {
+  groupId: string;
+  groupName: string;
+  createdTime: string;
+  members?: StpGroupMemberV3[];
+}
+⋮----
+export interface StpGroupListV3 {
+  groups: StpGroupV3[];
+}
+⋮----
+export interface CreateStpGroupResponseV3 {
+  groupId: string;
+  groupName: string;
+  createdTime: string;
+}
+⋮----
+export interface StpGroupUidResultV3 {
+  uid: string;
+}
+⋮----
+export interface StpGroupMembersResponseV3 {
+  createdTime: string;
+  successUids: StpGroupUidResultV3[];
+  failedUids: StpGroupUidResultV3[];
+}
+
+================
+File: src/types/websockets/ws-api-request.ts
+================
+import type { FuturesMarginModeV3 } from '../request/v3/trade.js';
+⋮----
+export interface WSAPIPlaceOrderRequestV3 {
+  symbol: string;
+  orderType: 'limit' | 'market';
+  qty: string;
+  price?: string;
+  side: 'buy' | 'sell';
+  posSide?: 'long' | 'short';
+  timeInForce?: 'gtc' | 'ioc' | 'fok' | 'post_only' | 'rpi';
+  reduceOnly?: 'YES' | 'NO'; // Note: reduceOnly is not supported for batch place WS API. Might be supported starting late Q4 2025, but not supported yet.
+  /** Futures only. Defaults to crossed */
+  marginMode?: FuturesMarginModeV3;
+  clientOid?: string;
+  stpMode?: 'none' | 'cancel_taker' | 'cancel_maker' | 'cancel_both';
+  tpTriggerBy?: 'market' | 'mark';
+  slTriggerBy?: 'market' | 'mark';
+  takeProfit?: string;
+  stopLoss?: string;
+  tpOrderType?: 'limit' | 'market';
+  slOrderType?: 'limit' | 'market';
+  tpLimitPrice?: string;
+  slLimitPrice?: string;
+  /** Order TTL in ms [10, 60000]. Sets the envelope requestTime to String(Date.now()) unless overridden via requestFlags.requestTime */
+  receiveWindow?: string;
+  /** Spot only. Default: no */
+  autoBorrow?: 'yes' | 'no';
+  /** Limit orders only. no rejects a price outside the band (default). yes clamps it */
+  pxAmendType?: 'yes' | 'no';
+  /** Limit orders only. queue1, queue5, counterparty1, or counterparty5. Ignored for market orders */
+  bboLevel?: 'queue1' | 'queue5' | 'counterparty1' | 'counterparty5';
+  /** Market orders only. Decimal, default 0.02, range 0.01-0.05 */
+  slippageTolerance?: string;
+  /**
+   * rToken routing. Accepted: internal_market | lit_market. Omit for default.
+   * internal_market = on-exchange only; lit_market = broker only.
+   * Omit / default = internal first, then broker. Ignored for non-rToken symbols.
+   * Live since 5 Nov 2026.
+   */
+  venue?: 'internal_market' | 'lit_market';
+  /** rToken time in force. gtd (default) or gtc (90 days). */
+  rTokenTimeInForce?: 'gtd' | 'gtc';
+}
+⋮----
+reduceOnly?: 'YES' | 'NO'; // Note: reduceOnly is not supported for batch place WS API. Might be supported starting late Q4 2025, but not supported yet.
+/** Futures only. Defaults to crossed */
+⋮----
+/** Order TTL in ms [10, 60000]. Sets the envelope requestTime to String(Date.now()) unless overridden via requestFlags.requestTime */
+⋮----
+/** Spot only. Default: no */
+⋮----
+/** Limit orders only. no rejects a price outside the band (default). yes clamps it */
+⋮----
+/** Limit orders only. queue1, queue5, counterparty1, or counterparty5. Ignored for market orders */
+⋮----
+/** Market orders only. Decimal, default 0.02, range 0.01-0.05 */
+⋮----
+/**
+   * rToken routing. Accepted: internal_market | lit_market. Omit for default.
+   * internal_market = on-exchange only; lit_market = broker only.
+   * Omit / default = internal first, then broker. Ignored for non-rToken symbols.
+   * Live since 5 Nov 2026.
+   */
+⋮----
+/** rToken time in force. gtd (default) or gtc (90 days). */
+
+================
+File: README.md
+================
+# Node.js & Typescript Bitget API SDK
+
+[![Build & Test](https://github.com/sieblyio/bitget-api/actions/workflows/e2etests.yml/badge.svg?branch=master)](https://github.com/sieblyio/bitget-api/actions/workflows/e2etests.yml)
+[![npm version](https://img.shields.io/npm/v/bitget-api)][1]
+[![npm size](https://img.shields.io/bundlephobia/min/bitget-api/latest)][1]
+[![npm downloads](https://img.shields.io/npm/dt/bitget-api)][1]
+[![last commit](https://img.shields.io/github/last-commit/sieblyio/bitget-api)][1]
+[![CodeFactor](https://www.codefactor.io/repository/github/sieblyio/bitget-api/badge)](https://www.codefactor.io/repository/github/sieblyio/bitget-api)
+[![Telegram](https://img.shields.io/badge/chat-on%20telegram-blue.svg)](https://t.me/nodetraders)
+[![Bitget Tutorial](https://img.shields.io/badge/Bitget%20Tutorial-siebly.io-blue)](https://siebly.io/sdk/bitget/javascript/tutorial)
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/bitget-api">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/sieblyio/bitget-api/blob/master/docs/images/logoDarkMode2.svg?raw=true#gh-dark-mode-only">
+      <img alt="SDK Logo" src="https://github.com/sieblyio/bitget-api/blob/master/docs/images/logoBrightMode2.svg?raw=true#gh-light-mode-only">
+    </picture>
+  </a>
+</p>
+
+[1]: https://www.npmjs.com/package/bitget-api
+
+> [!TIP]
+> Upcoming change: As part of the [Siebly.io](https://siebly.io/) brand, this SDK is now hosted under our [Siebly.io GitHub organisation](https://github.com/sieblyio). The migration is seamless and requires no user changes.
+
+Updated & performant JavaScript & Node.js SDK for the Bitget V2 REST APIs and WebSockets.
+
+Take a look at our dedicated [Bitget API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
+
+- Professional, robust & performant Bitget SDK with extensive production use in live trading environments.
+- Complete integration with all Bitget APIs.
+  - [x] Supports V2 REST APIs & WebSockets
+  - [x] Supports V3/UTA REST APIs & WebSockets (latest)
+  - [x] Supports order placement via V3 WebSocket API
+- Complete TypeScript support (with type declarations for all API requests & responses).
+  - Strongly typed requests and responses.
+  - Automated end-to-end tests on most API calls, ensuring no breaking changes are released to npm.
+- Actively maintained with a modern, promise-driven interface.
+- Over 100 integration tests making real API calls & WebSocket connections, validating any changes before they reach npm.
+- Robust WebSocket integration with configurable connection heartbeats & automatic reconnect then resubscribe workflows.
+  - Event driven messaging.
+  - Smart WebSocket persistence with automatic reconnection handling.
+  - Emit `reconnected` event when dropped connection is restored.
+  - Optional beautification of WebSocket events for improved readability.
+- Officially listed Node.js SDK in [Bitget API docs](https://bitgetlimited.github.io/apidoc/en/spot/#sdk-code-example).
+- Browser support (via webpack bundle - see "Browser Usage" below).
+- Support all authentication methods supported by Bitget:
+  - [x] HMAC
+  - [x] RSA
+- Heavy automated end-to-end testing with real API calls.
+  - End-to-end testing before any release.
+  - Real API calls in e2e tests.
+- Proxy support via axios integration.
+- Active community support & collaboration in telegram: [Node.js Algo Traders](https://t.me/nodetraders).
+- QuickStart Guide: https://siebly.io/sdk/bitget/javascript
+- Bitget JavaScript Tutorial: https://siebly.io/sdk/bitget/javascript/tutorial
+
+## Table of Contents
+
+- [Installation](#installation)
+  - [Frameworks & Quickstart Guides](#frameworks--quickstart-guides)
+- [Examples](#examples)
+- [Issues & Discussion](#issues--discussion)
+- [Related Projects](#related-projects)
+- [Documentation](#documentation)
+- [Structure](#structure)
+- [Usage](#usage)
+  - [REST API Clients](#rest-api-clients)
+    - [V3 REST APIs (Unified Trading Account)](#v3-rest-apis)
+    - [V2 REST APIs](#v2-rest-apis)
+  - [WebSockets](#websockets)
+    - [V3 Unified Trading Account](#v3-unified-trading-account)
+      - [Sending Orders via WebSockets](#sending-orders-via-websockets)
+      - [Receiving Realtime Data](#receiving-realtime-data)
+    - [V2 WebSockets](#v2-websockets)
+  - [Customise Logging](#logging)
+    - [Custom Logger](#customise-logging)
+    - [Debug HTTP Requests](#debug-http-requests)
+  - [Browser/Frontend Usage](#browserfrontend-usage)
+    - [Vite and React](#vite-and-react)
+    - [Next.js and server-side requests](#nextjs-and-server-side-requests)
+    - [React Native and Expo](#react-native-and-expo)
+    - [Standalone Webpack bundle](#standalone-webpack-bundle)
+- [Edge runtimes / native fetch (optional)](#edge-runtimes--native-fetch-optional)
+- [LLMs & AI](#use-with-llms--ai)
+- [Used By](#used-by)
+- [Contributions & Thanks](#contributions--thanks)
+
+## Installation
+
+`npm install --save bitget-api`
+
+### Frameworks & Quickstart Guides
+
+Our complete Bitget SDK supports all the major JavaScript runtimes. For maximum convenience, we've included guides to quickly get you started with the most popular runtimes. If you're not sure how to use this SDK with a runtime or framework not listed here, feel free to [open an issue on GitHub](https://github.com/sieblyio/bitget-api/issues).
+
+| Runtime                    | Details                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend (trading bots)     | Using [Node.js and JavaScript](https://sieblyio.github.io/docs/bitget/environments/node.html), [Node.js and TypeScript](https://sieblyio.github.io/docs/bitget/environments/typescript.html), [Bun](https://sieblyio.github.io/docs/bitget/environments/bun.html), or [Deno](https://sieblyio.github.io/docs/bitget/environments/deno.html). This is the recommendation for algorithmic trading systems. |
+| Frontend / Web Development | Using [React with Vite](https://sieblyio.github.io/docs/bitget/environments/react.html) or [Vite with plain JavaScript](https://sieblyio.github.io/docs/bitget/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                                |
+| Next.js App Router         | Using the [Next.js App Router](https://sieblyio.github.io/docs/bitget/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                                |
+| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://sieblyio.github.io/docs/bitget/environments/expo.html). The example guides you to display the current BTCUSDT price from Bitget and stream updates over WebSockets.                                                                                                                                                                           |
+| Cloudflare Workers         | [Cloudflare Workers](https://sieblyio.github.io/docs/bitget/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                                |
+
+Refer to [runtime setup](https://sieblyio.github.io/docs/bitget/compatibility.html) for installation commands, project configuration, and public price examples.
+
+## Examples
+
+Refer to the [examples](./examples) folder for implementation demos.
+
+## Issues & Discussion
+
+- Issues? Check the [issues tab](https://github.com/sieblyio/bitget-api/issues).
+- Discuss & collaborate with other node devs? Join our [Node.js Algo Traders](https://t.me/nodetraders) engineering community on telegram.
+- Follow our announcement channel for real-time updates on [X/Twitter](https://x.com/sieblyio)
+
+<!-- template_related_projects -->
+
+## Related Projects
+
+Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
+
+- Visit our website: [Siebly JavaScript SDKs for Crypto Exchange APIs](https://siebly.io/)
+- Visit our rich technical documentation: [Documentation for Siebly JavaScript SDKs](https://sieblyio.github.io/docs)
+- Try our REST API & WebSocket SDKs published on npmjs & open-sourced on GitHub:
+  - [Bybit JavaScript SDK: bybit-api](https://www.npmjs.com/package/bybit-api)
+  - [Hyperliquid JavaScript SDK: @siebly/hyperliquid-api](https://www.npmjs.com/package/@siebly/hyperliquid-api)
+  - [Kraken JavaScript SDK: @siebly/kraken-api](https://www.npmjs.com/package/@siebly/kraken-api)
+  - [OKX JavaScript SDK: okx-api](https://www.npmjs.com/package/okx-api)
+  - [Binance JavaScript SDK: binance](https://www.npmjs.com/package/binance)
+  - [Gate (gate.com) JavaScript SDK: gateio-api](https://www.npmjs.com/package/gateio-api)
+  - [Bitget JavaScript SDK: bitget-api](https://www.npmjs.com/package/bitget-api)
+  - [Kucoin JavaScript SDK: kucoin-api](https://www.npmjs.com/package/kucoin-api)
+  - [Coinbase JavaScript SDK: coinbase-api](https://www.npmjs.com/package/coinbase-api)
+  - [HTX JavaScript SDK: @siebly/htx-api](https://www.npmjs.com/package/@siebly/htx-api)
+- Try my misc utilities:
+  - [OrderBooks Node.js: orderbooks](https://www.npmjs.com/package/orderbooks)
+  - [Crypto Exchange Account State Cache: accountstate](https://www.npmjs.com/package/accountstate)
+- Check out my examples:
+  - [awesome-crypto-examples Node.js](https://github.com/sieblyio/awesome-crypto-examples)
+  <!-- template_related_projects_end -->
+
+## Documentation
+
+The [Bitget SDK documentation](https://sieblyio.github.io/docs/bitget/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
+
+Most methods accept JS objects. These can be populated using parameters specified by Bitget's API documentation, or check the type definition in each class within this repository (see table below for convenient links to each class).
+
+- Bitget exchange API reference
+  - [V3/UTA API Documentation](https://www.bitget.com/api-doc/uta/intro) (Latest - Unified Trading Account)
+  - [V2 API Documentation](https://www.bitget.com/api-doc/common/intro)
+- [REST Endpoint Function List](./docs/endpointFunctionList.md)
+- [TSDoc Documentation (autogenerated using typedoc)](https://tsdocs.dev/docs/bitget-api)
+
+## Structure
+
+This connector is fully compatible with both TypeScript and pure JavaScript projects, while the connector is written in TypeScript. A pure JavaScript version can be built using `npm run build`, which is also the version published to [npm](https://www.npmjs.com/package/bitget-api).
+
+The version on npm is the output from the `build` command and can be used in projects without TypeScript (although TypeScript is definitely recommended).
+
+- [src](./src) - the whole connector written in TypeScript
+- [lib](./lib) - the JavaScript version of the project (built from TypeScript). This should not be edited directly, as it will be overwritten with each release.
+- [dist](./dist) - the webpack bundle of the project for use in browser environments (see guidance on webpack below).
+- [examples](./examples) - some implementation examples & demonstrations. Contributions are welcome!
+
+---
+
+# Usage
+
+Create API credentials at Bitget:
+
+- [Livenet API Management](https://www.bitget.com/en/support/articles/360011132814-How-to-create-API)
+- [Demo Trading Environment](https://www.bitget.com/en/demo-trading)
+
+## REST API Clients
+
+Each REST API group has a dedicated REST client. To avoid confusion, here are the available REST clients and the corresponding API groups:
+| Class | Description |
+|:------------------------------------: |:---------------------------------------------------------------------------------------------: |
+| [RestClientV3](src/rest-client-v3.ts) | [V3/UTA REST APIs for Bitget's Unified Trading Account](https://www.bitget.com/api-doc/uta/intro) |
+| [WebsocketClientV3](src/websocket-client-v3.ts) | Universal WS client for Bitget's V3/UTA WebSockets |
+| [WebsocketAPIClient](src/websocket-api-client.ts) | Websocket API Client, for RESTlike order placement via Bitget's V3/UTA WebSocket API |
+| [RestClientV2](src/rest-client-v2.ts) | [V2 REST APIs](https://www.bitget.com/api-doc/common/intro) |
+| [WebsocketClientV2](src/websocket-client-v2.ts) | Universal WS client for all Bitget's V2 WebSockets |
+
+Examples for using each client can be found in:
+
+- the [examples](./examples) folder.
+- the [awesome-crypto-examples](https://github.com/sieblyio/awesome-crypto-examples) repository.
+
+If you're missing an example, you're welcome to request one. Priority will be given to [github sponsors](https://github.com/sponsors/tiagosiebler).
+
+### Getting Started
+
+All REST APIs are integrated in each dedicated Rest Client class. See the above table for which REST client to use. If you've upgraded to the Unified Trading Account, you should use the V3 REST APIs and WebSockets.
+
+There are several REST API modules as there are some differences in each API group:
+
+1. `RestClientV3` for the latest V3/UTA APIs (Unified Trading Account) - recommended for new projects.
+2. `RestClientV2` for V2 APIs - use if you haven't upgraded to UTA yet.
+
+More Node.js & JavaScript examples for Bitget's REST APIs & WebSockets can be found in the [examples](./examples) folder on GitHub.
+
+#### V3 REST APIs
+
+These are only available if you have upgraded to the Unified Trading Account. If not, use the V2 APIs instead.
+
+```javascript
+import { RestClientV3 } from 'bitget-api';
+// or if you prefer require:
+// const { RestClientV3 } = require('bitget-api');
+
+// note the single quotes, preventing special characters such as $ from being incorrectly passed
+const client = new RestClientV3({
+  apiKey: process.env.API_KEY_COM || 'insert_api_key_here',
+  apiSecret: process.env.API_SECRET_COM || 'insert_api_secret_here',
+  apiPass: process.env.API_PASS_COM || 'insert_api_pass_here',
+});
+
+(async () => {
+  try {
+    console.log(await client.getBalances());
+
+    const newOrder = await client.submitNewOrder({
+      category: 'USDT-FUTURES',
+      orderType: 'market',
+      side: 'buy',
+      qty: '0.001',
+      symbol: 'BTCUSDT',
+    });
+
+    console.log('Order submitted: ', newOrder);
+  } catch (e) {
+    console.error('request failed: ', e);
+  }
+})();
+```
+
+#### V2 REST APIs
+
+Not sure which function to call or which parameters to use? Click the class name in the table above to look at all the function names (they are in the same order as the official API docs), and check the API docs for a list of endpoints/parameters/responses.
+
+If you found the method you're looking for in the API docs, you can also search for the endpoint in the [RestClientV2](src/rest-client-v2.ts) class. This class has all V2 endpoints available.
+
+```javascript
+import { RestClientV2 } from 'bitget-api';
+// or if you prefer require:
+// const { RestClientV2 } = require('bitget-api');
+
+const API_KEY = 'xxx';
+const API_SECRET = 'yyy';
+const API_PASS = 'zzz';
+
+const client = new RestClientV2({
+  apiKey: API_KEY,
+  apiSecret: API_SECRET,
+  apiPass: API_PASS,
+});
+
+// For public-only API calls, simply don't provide a key & secret or set them to undefined
+// const client = new RestClientV2();
+
+client
+  .getSpotAccount()
+  .then((result) => {
+    console.log('getSpotAccount result: ', result);
+  })
+  .catch((err) => {
+    console.error('getSpotAccount error: ', err);
+  });
+
+client
+  .getSpotCandles({
+    symbol: 'BTCUSDT',
+    granularity: '1min',
+    limit: '1000',
+  })
+  .then((result) => {
+    console.log('getCandles result: ', result);
+  })
+  .catch((err) => {
+    console.error('getCandles error: ', err);
+  });
+```
+
+## WebSockets
+
+All WebSocket functionality is supported via the WebsocketClient. Since there are currently 2 generations of Bitget's API, there are 2 WebsocketClient classes in this Node.js, JavaScript & TypeScript SDK for Bitget.
+
+Use the following guidance to decide which one to use:
+
+- **Unified Trading Account / V3** (latest generation):
+  - For receiving data, use the [WebsocketClientV3](./src/websocket-client-v3.ts).
+  - For sending orders via WebSockets, use the [WebsocketAPIClient](./src/websocket-api-client.ts).
+- **V2** (not upgraded to Unified Trading Account yet)
+  - Use the [WebsocketClientV2](./src/websocket-client-v2.ts).
+
+All WebSocket clients support:
+
+- Event driven messaging
+- Smart WebSocket persistence with automatic reconnection
+- Heartbeat mechanisms to detect disconnections
+- Automatic resubscription after reconnection
+- Error handling and connection monitoring
+- Optional data beautification
+
+Higher level examples below, while more thorough examples can be found in the examples folder on GitHub.
+
+##### V3 Unified Trading Account
+
+###### Sending orders via WebSockets
+
+The V3 / Unified Trading Account APIs introduce order placement via a persisted WebSocket connection. This Bitget Node.js, JavaScript & TypeScript SDK supports Bitget's full V3 API offering, including the WebSocket API.
+
+There are two approaches to placing orders via the Bitget WebSocket APIs. The recommended route is to use the dedicated WebsocketAPIClient class, included with this SDK.
+
+This integration looks & feels like a REST API client, but uses WebSockets, via the WebsocketClient's sendWSAPIRequest method. It returns promises and has end to end types.
+
+A simple example is below, but for a more thorough example, check the example here: [./examples/V3/ws-api-client-trade.ts](./examples/V3/ws-api-client-trade.ts)
+
+```typescript
+import { WebsocketAPIClient } from 'bitget-api';
+// or if you prefer require:
+// const { WebsocketAPIClient } = require("bitget-api");
+
+// Make an instance of the WS API Client class with your API keys
+const wsClient = new WebsocketAPIClient({
+  apiKey: API_KEY,
+  apiSecret: API_SECRET,
+  apiPass: API_PASS,
+
+  // Whether to use the demo trading wss connection
+  // demoTrading: true,
+});
+
+async function start() {
+  // Start using it like a REST API. All actions are sent via a persisted WebSocket connection.
+
+  /**
+   * Place Order
+   * https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
+   */
+  try {
+    const res = await wsClient.submitNewOrder('spot', {
+      orderType: 'limit',
+      price: '100',
+      qty: '0.1',
+      side: 'buy',
+      symbol: 'BTCUSDT',
+      timeInForce: 'gtc',
+    });
+
+    console.log(new Date(), 'WS API "submitNewOrder()" result: ', res);
+  } catch (e) {
+    console.error(new Date(), 'Exception with WS API "submitNewOrder()": ', e);
+  }
+}
+
+start().catch((e) => console.error('Exception in example: '.e));
+```
+
+###### Receiving realtime data
+
+Use the WebsocketClientV3 to receive data via the V3 WebSockets
+
+```typescript
+import { WebsocketClientV3 } from "bitget-api";
+// or if you prefer require:
+// const { WebsocketClientV3 } = require("bitget-api");
+
+const API_KEY = "yourAPIKeyHere";
+const API_SECRET = "yourAPISecretHere;
+const API_PASS = "yourAPIPassHere";
+
+const wsClient = new WebsocketClientV3(
+  {
+    // Only necessary if you plan on using private/account websocket topics
+    apiKey: API_KEY,
+    apiSecret: API_SECRET,
+    apiPass: API_PASS,
+  }
+);
+
+// Connect event handlers to process incoming events
+wsClient.on('update', (data) => {
+  console.log('WS raw message received ', data);
+  // console.log('WS raw message received ', JSON.stringify(data, null, 2));
+});
+
+wsClient.on('open', (data) => {
+  console.log('WS connection opened:', data.wsKey);
+});
+wsClient.on('response', (data) => {
+  console.log('WS response: ', JSON.stringify(data, null, 2));
+});
+wsClient.on('reconnect', ({ wsKey }) => {
+  console.log('WS automatically reconnecting.... ', wsKey);
+});
+wsClient.on('reconnected', (data) => {
+  console.log('WS reconnected ', data?.wsKey);
+});
+wsClient.on('exception', (data) => {
+  console.log('WS error', data);
+});
+
+/**
+ * Subscribe to topics as you wish
+ */
+
+// You can subscribe to one topic at a time
+wsClient.subscribe(
+  {
+    topic: 'account',
+    payload: {
+      instType: 'UTA', // Note: all account events go on the UTA instType
+    },
+  },
+  WS_KEY_MAP.v3Private, // This parameter points to private or public
+);
+
+// Note: all account events go on the UTA instType
+const ACCOUNT_INST_TYPE = 'UTA';
+const ACCOUNT_WS_KEY = WS_KEY_MAP.v3Private;
+
+// Or multiple at once:
+wsClient.subscribe(
+  [
+    {
+      topic: 'account',
+      payload: {
+        instType: ACCOUNT_INST_TYPE,
+      },
+    },
+    {
+      topic: 'position',
+      payload: {
+        instType: ACCOUNT_INST_TYPE,
+      },
+    },
+    {
+      topic: 'fill',
+      payload: {
+        instType: ACCOUNT_INST_TYPE,
+      },
+    },
+    {
+      topic: 'order',
+      payload: {
+        instType: ACCOUNT_INST_TYPE,
+      },
+    },
+  ],
+  ACCOUNT_WS_KEY,
+);
+
+// Example public events
+wsClient.subscribe(
+  [
+    {
+      topic: 'ticker',
+      payload: {
+        instType: 'spot',
+        symbol: 'BTCUSDT',
+      },
+    },
+    {
+      topic: 'ticker',
+      payload: {
+        instType: 'spot',
+        symbol: 'ETHUSDT',
+      },
+    },
+    {
+      topic: 'ticker',
+      payload: {
+        instType: 'spot',
+        symbol: 'XRPUSDT',
+      },
+    },
+    {
+      topic: 'ticker',
+      payload: {
+        instType: 'usdt-futures',
+        symbol: 'BTCUSDT',
+      },
+    },
+    {
+      topic: 'ticker',
+      payload: {
+        instType: 'usdt-futures',
+        symbol: 'BTCUSDT',
+      },
+    },
+  ],
+  WS_KEY_MAP.v3Public,
+);
+```
+
+For more examples, including how to use websockets with Bitget, check the [examples](./examples/) and [test](./test/) folders.
+
+### V2 WebSockets
+
+If you haven't upgraded to the Unified Trading Account, use the V2 WebSocket client:
+
+```javascript
+import { WebsocketClientV2 } from 'bitget-api';
+// or if you prefer require:
+// const { WebsocketClientV2 } = require('bitget-api');
+
+const API_KEY = 'xxx';
+const API_SECRET = 'yyy';
+const API_PASS = 'zzz';
+
+const wsClient = new WebsocketClientV2({
+  apiKey: API_KEY,
+  apiSecret: API_SECRET,
+  apiPass: API_PASS,
+  // Optional: connect to demo trading environment
+  // demoTrading: true,
+});
+
+// Handle incoming messages
+wsClient.on('update', (data) => {
+  console.log('WS update received: ', data);
+});
+
+wsClient.on('open', (data) => {
+  console.log('WS connection opened: ', data.wsKey);
+});
+
+wsClient.on('reconnected', (data) => {
+  console.log('WS reconnected: ', data?.wsKey);
+});
+
+wsClient.on('exception', (data) => {
+  console.log('WS error: ', data);
+});
+
+// Subscribe to public data streams
+wsClient.subscribeTopic('SPOT', 'ticker', symbol);
+
+// Subscribe to private data streams (requires authentication)
+wsClient.subscribeTopic('SPOT', 'account');
+```
+
+---
+
+## Logging
+
+### Customise logging
+
+Pass a custom logger which supports the log methods `trace`, `info` and `error`, or override methods from the default logger as desired.
+
+```javascript
+import { WebsocketClientV2, DefaultLogger } from 'bitget-api';
+// or if you prefer require:
+// const { WebsocketClientV2, DefaultLogger } = require('bitget-api');
+
+// Disable all logging on the trace level (less console logs)
+const customLogger = {
+  ...DefaultLogger,
+  trace: () => {},
+};
+
+const ws = new WebsocketClientV2(
+  {
+    apiKey: 'API_KEY',
+    apiSecret: 'API_SECRET',
+    apiPass: 'API_PASS',
+  },
+  customLogger,
+);
+```
+
+### Debug HTTP requests
+
+In rare situations, you may want to see the raw HTTP requets being built as well as the API response. These can be enabled by setting the `BITGETTRACE` env var to `true`.
+
+## Browser/Frontend Usage
+
+The npm package includes ES module and CommonJS builds. You do not need to build the SDK's standalone Webpack bundle to use it in a frontend project. Choose the setup for your application below.
+
+### Vite and React
+
+Use the [Vite guide](https://sieblyio.github.io/docs/bitget/environments/vite.html) or [React guide](https://sieblyio.github.io/docs/bitget/environments/react.html) for a complete public market-data project that imports `bitget-api` from npm.
+
+Keep the supplied bundler configuration with the example: it provides EventEmitter and replaces the SDK's Node-only HTTPS Agent with a browser guard. Browsers manage connections, so omit `keepAlive`. These browser examples use public Bitget market data. Keep private keys and API credentials in a secure server-side environment and make authenticated calls there.
+
+Browser REST requests also depend on Bitget's CORS policy. If a request is blocked, call the SDK through your application's server route instead. A development proxy does not solve CORS for a deployed application.
+
+### Next.js and server-side requests
+
+The [Next.js guide](https://sieblyio.github.io/docs/bitget/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
+
+### React Native and Expo
+
+Follow the [Expo guide](https://sieblyio.github.io/docs/bitget/environments/expo.html) for its Metro configuration and required polyfills, including `events`, `buffer`, `https-browserify`, `stream-http` and `url`. Browser bundler configuration is not interchangeable with Metro configuration. The example uses public Bitget market data; keep authenticated operations on your server.
+
+### Standalone Webpack bundle
+
+If you need a standalone UMD bundle rather than npm imports in your application, the SDK repository includes a [Webpack configuration](./webpack/webpack.config.cjs). From a checkout of this repository:
+
+```sh
+npm install
+npm run build
+npm run pack
+```
+
+The configuration writes `dist/bitgetapi.js` with the `bitgetapi` global name. This is a separate packaging option, not a required step for the framework guides above. Browser-specific configuration and API access restrictions still apply.
+
+For older browser integrations that require Node `crypto` and `stream` polyfills, install `crypto-browserify` and `stream-browserify` and configure your bundler to resolve those modules to the polyfills. The previous setup also supplied `window.global = window` for dependencies that expect a Node-style global. The repository's Webpack configuration disables Node `http` and `https`; it does not configure these crypto and stream polyfills automatically.
+
+## Edge runtimes / native fetch (optional)
+
+Pass `customFetch` to use native fetch or your own fetcher for REST requests.
+Both `RestClientV2` and `RestClientV3` support this option:
+
+```ts
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2({
+  apiKey,
+  apiSecret,
+  apiPass,
+  customFetch: fetch,
+});
+
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new RestClientV2({
+  apiKey,
+  apiSecret,
+  apiPass,
+  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+Axios remains the default. In fetch mode, axios networking options (the second
+constructor argument), adapters, agents and interceptors are ignored, except
+`timeout`, which uses `AbortSignal.timeout()` when available. A wrapper can add
+options such as `cache: 'no-store'` or its own signal. Response values and parsed
+API errors retain their usual shape; errors thrown by your fetcher are returned
+unchanged. Binary and multipart request bodies, including nested parameter
+values, require the default axios transport and are rejected before signing in
+fetch mode.
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
+The structural types `CustomFetch`, `CustomFetchRequestInit` and
+`CustomFetchResponse` are exported from the package.
+
+## Use with LLMs & AI
+
+This SDK includes a bundled `llms.txt` file in the root of the repository. If you're developing with LLMs, use the included `llms.txt` with your LLM - it will significantly improve the LLMs understanding of how to correctly use this SDK.
+
+This file contains AI optimised structure of all the functions in this package, and their parameters for easier use with any learning models or artificial intelligence.
+
+---
+
+## Used By
+
+[![Repository Users Preview Image](https://dependents.info/sieblyio/bitget-api/image)](https://github.com/sieblyio/bitget-api/network/dependents)
+
+---
+
+<!-- template_contributions -->
+
+### Contributions & Thanks
+
+Have my projects helped you? Share the love, there are many ways you can show your thanks:
+
+- Star & share my projects.
+- Are my projects useful? Sponsor me on Github and support my effort to maintain & improve them: https://github.com/sponsors/tiagosiebler
+- Have an interesting project? Get in touch & invite me to it.
+- Or buy me all the coffee:
+  - ETH(ERC20): `0xA3Bda8BecaB4DCdA539Dc16F9C54a592553Be06C` <!-- metamask -->
+- Sign up with my referral links:
+  - OKX (receive a 20% fee discount!): https://www.okx.com/join/42013004
+  - Binance (receive a 20% fee discount!): https://accounts.binance.com/register?ref=OKFFGIJJ
+  - HyperLiquid (receive a 4% fee discount!): https://app.hyperliquid.xyz/join/SIEBLY
+  - Gate: https://www.gate.io/signup/NODESDKS?ref_type=103
+  - Kucoin (receive a 10% fee discount!): https://www.kucoin.com/r/broker/SIEBLYSDK <!--  OR https://www.kucoin.com/r/rf/CXEEUWJ3 -->
+
+<!---
+old ones:
+  - BTC: `1C6GWZL1XW3jrjpPTS863XtZiXL1aTK7Jk`
+  - BTC(SegWit): `bc1ql64wr9z3khp2gy7dqlmqw7cp6h0lcusz0zjtls`
+  - ETH(ERC20): `0xe0bbbc805e0e83341fadc210d6202f4022e50992`
+  - USDT(TRC20): `TA18VUywcNEM9ahh3TTWF3sFpt9rkLnnQa
+  - gate: https://www.gate.io/signup/AVNNU1WK?ref_type=103
+
+-->
+<!-- template_contributions_end -->
+
+### Contributions & Pull Requests
+
+Contributions are encouraged, I will review any incoming pull requests. See the issues tab for todo items.
+
+<!-- template_star_history -->
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=sieblyio/bybit-api,sieblyio/okx-api,sieblyio/binance,sieblyio/bitget-api,sieblyio/bitmart-api,sieblyio/gateio-api,sieblyio/kucoin-api,sieblyio/coinbase-api,sieblyio/orderbooks,sieblyio/accountstate,sieblyio/awesome-crypto-examples&type=Date)](https://star-history.com/#sieblyio/bybit-api&sieblyio/okx-api&sieblyio/binance&sieblyio/bitget-api&sieblyio/bitmart-api&sieblyio/gateio-api&sieblyio/kucoin-api&sieblyio/coinbase-api&sieblyio/orderbooks&sieblyio/accountstate&sieblyio/awesome-crypto-examples&Date)
+
+<!-- template_star_history_end -->
 
 ================
 File: src/types/request/v3/trade.ts
@@ -23120,7 +23688,7 @@ File: package.json
 ================
 {
   "name": "bitget-api",
-  "version": "3.2.10",
+  "version": "3.3.0",
   "description": "Complete Node.js & JavaScript SDK for Bitget V1-V3 REST APIs & WebSockets, with TypeScript & end-to-end tests.",
   "scripts": {
     "test": "jest",
