@@ -612,7 +612,7 @@ For older browser integrations that require Node `crypto` and `stream` polyfills
 
 ## Edge runtimes / native fetch (optional)
 
-Pass `customFetch` to use native fetch or your own fetcher for REST requests.
+Pass `customFetchFn` to use native fetch or your own fetcher for REST requests.
 Both `RestClientV2` and `RestClientV3` support this option:
 
 ```ts
@@ -622,7 +622,7 @@ const client = new RestClientV2({
   apiKey,
   apiSecret,
   apiPass,
-  customFetch: fetch,
+  customFetchFn: fetch,
 });
 
 // Cloudflare Workers with a service binding / egress fetcher:
@@ -630,7 +630,7 @@ const workerClient = new RestClientV2({
   apiKey,
   apiSecret,
   apiPass,
-  customFetch: (url, init) => env.MY_FETCHER.fetch(url, init),
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
 });
 ```
 
