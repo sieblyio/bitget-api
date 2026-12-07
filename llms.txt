@@ -1502,6 +1502,191 @@ export interface GetSpotFollowerOpenOrdersRequestV2 {
 }
 
 ================
+File: src/types/request/v2/earn.ts
+================
+/**
+ *
+ *
+ * Earn | Savings
+ *
+ *
+ */
+⋮----
+export interface GetEarnSavingsAssetsRequestV2 {
+  periodType: string;
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  idLessThan?: string;
+}
+⋮----
+export interface GetEarnSavingsRecordsRequestV2 {
+  coin?: string;
+  periodType: string;
+  orderType?: string;
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  idLessThan?: string;
+}
+⋮----
+export interface RedeemSavingsRequestV2 {
+  productId: string;
+  orderId?: string;
+  periodType: string;
+  amount: string;
+}
+⋮----
+/**
+ *
+ *
+ * Earn | Shark Fin
+ *
+ *
+ */
+⋮----
+export interface GetSharkfinAssetsRequestV2 {
+  status: string;
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  idLessThan?: string;
+}
+⋮----
+export interface GetSharkfinRecordsRequestV2 {
+  coin?: string;
+  type: string;
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  idLessThan?: string;
+}
+⋮----
+/**
+ *
+ *
+ * Earn | Loan
+ *
+ *
+ */
+⋮----
+export interface GetLoanEstInterestAndBorrowableRequestV2 {
+  loanCoin: string;
+  pledgeCoin: string;
+  daily: 'SEVEN' | 'THIRTY';
+  pledgeAmount?: string;
+}
+⋮----
+export interface BorrowLoanRequestV2 {
+  loanCoin: string;
+  pledgeCoin: string;
+  daily: 'SEVEN' | 'THIRTY';
+  pledgeAmount?: string;
+  loanAmount?: string;
+}
+⋮----
+export interface RepayLoanRequestV2 {
+  orderId: string;
+  amount?: string;
+  repayUnlock?: string;
+  repayAll: string;
+}
+⋮----
+export interface GetLoanRepayHistoryRequestV2 {
+  orderId?: string;
+  loanCoin?: string;
+  pledgeCoin?: string;
+  startTime: string;
+  endTime: string;
+  pageNo?: string;
+  pageSize?: string;
+}
+⋮----
+export interface ModifyLoanPledgeRateRequestV2 {
+  orderId: string;
+  amount: string;
+  pledgeCoin: string;
+  reviseType: string;
+}
+⋮----
+export interface GetLoanPledgeRateHistoryRequestV2 {
+  orderId?: string;
+  reviseSide?: string;
+  pledgeCoin?: string;
+  startTime: string;
+  endTime: string;
+  pageNo?: string;
+  pageSize?: string;
+}
+⋮----
+export interface GetLoanHistoryRequestV2 {
+  orderId?: string;
+  loanCoin?: string;
+  pledgeCoin?: string;
+  status?: string;
+  startTime: string;
+  endTime: string;
+  pageNo?: string;
+  pageSize?: string;
+}
+⋮----
+export interface GetLiquidationRecordsRequestV2 {
+  orderId?: string;
+  loanCoin?: string;
+  pledgeCoin?: string;
+  status?: string;
+  startTime: string;
+  endTime: string;
+  pageNo?: string;
+  pageSize?: string;
+}
+⋮----
+/**
+ *
+ *
+ * Earn | On-Chain Elite
+ *
+ *
+ */
+⋮----
+export interface GetEarnEliteRecordsRequestV2 {
+  type: 'subscribe' | 'redeem' | 'interest';
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  cursor?: string;
+}
+⋮----
+export interface GetEarnEliteSubscribeInfoRequestV2 {
+  productId: string;
+}
+⋮----
+export interface EarnEliteSubscribeRequestV2 {
+  productSubId: string;
+  amount: string;
+  coin?: string;
+  paymentAccount?: 'spot' | 'unified';
+}
+⋮----
+export interface GetEarnEliteSubscribeResultRequestV2 {
+  orderId: string;
+}
+⋮----
+export interface GetEarnEliteRedeemInfoRequestV2 {
+  productId: string;
+}
+⋮----
+export interface RedeemEarnEliteRequestV2 {
+  productId: string;
+  productSubId: string;
+  redeemType: 'fast' | 'standard';
+  amount: string;
+  receiveAccount: 'spot' | 'unified';
+  advancedSettle?: 'yes' | 'no';
+  coin?: string;
+}
+
+================
 File: src/types/request/v2/margin.ts
 ================
 /**
@@ -2128,6 +2313,464 @@ export interface CTSpotFollowerCurrentOrderV2 {
 export interface CTSpotFollowerCurrentOrdersV2 {
   endId: string;
   trackingList: CTSpotFollowerCurrentOrderV2[];
+}
+
+================
+File: src/types/response/v2/earn.ts
+================
+/**
+ *
+ *
+ * Earn | Savings
+ *
+ *
+ */
+⋮----
+export interface EarnSavingsProductsV2 {
+  productId: string;
+  coin: string;
+  periodType: string;
+  period: string;
+  apyType: string;
+  advanceRedeem: string;
+  settleMethod: string;
+  apyList: {
+    rateLevel: string;
+    minStepVal: string;
+    maxStepVal: string;
+    currentApy: string;
+  }[];
+  status: string;
+  productLevel: string;
+}
+⋮----
+export interface EarnSavingsAccountV2 {
+  btcAmount: string;
+  usdtAmount: string;
+  btc24hEarning: string;
+  usdt24hEarning: string;
+  btcTotalEarning: string;
+  usdtTotalEarning: string;
+}
+⋮----
+export interface EarnSavingsAssetV2 {
+  productId: string;
+  orderId: string;
+  productCoin: string;
+  interestCoin: string;
+  periodType: string;
+  period: string;
+  holdAmount: string;
+  lastProfit: string;
+  totalProfit: string;
+  holdDays: string;
+  status: string;
+  allowRedemption: string;
+  productLevel: string;
+  apy: {
+    rateLevel: string;
+    minApy: string;
+    maxApy: string;
+    currentApy: string;
+  }[];
+}
+⋮----
+export interface EarnSavingsAssetsV2 {
+  resultList: EarnSavingsAssetV2[];
+  endId: string;
+}
+⋮----
+export interface EarnSavingsRecordV2 {
+  orderId: string;
+  coinName: string;
+  settleCoinName: string;
+  productType: string;
+  period: string;
+  productLevel: string;
+  amount: string;
+  ts: string;
+  orderType: string;
+}
+⋮----
+export interface EarnSavingsRecordsV2 {
+  resultList: EarnSavingsRecordV2[];
+  endId: string;
+}
+⋮----
+export interface EarnSavingsSubscriptionDetailV2 {
+  singleMinAmount: string;
+  singleMaxAmount: string;
+  remainingAmount: string;
+  subscribePrecision: string;
+  profitPrecision: string;
+  subscribeTime: string;
+  interestTime: string;
+  settleTime: string;
+  expireTime: string;
+  redeemTime: string;
+  settleMethod: string;
+  apyList: {
+    rateLevel: string;
+    minStepVal: string;
+    maxStepVal: string;
+    currentApy: string;
+  }[];
+  redeemDelay: string;
+}
+⋮----
+/**
+ *
+ *
+ * Earn | Earn Account
+ *
+ *
+ */
+⋮----
+/**
+ *
+ *
+ * Earn | Shark Fin
+ *
+ *
+ */
+⋮----
+export interface EarnSharkfinProductV2 {
+  productId: string;
+  productName: string;
+  productCoin: string;
+  subscribeCoin: string;
+  farmingStartTime: string;
+  farmingEndTime: string;
+  lowerRate: string;
+  defaultRate: string;
+  upperRate: string;
+  period: string;
+  interestStartTime: string;
+  status: string;
+  minAmount: string;
+  limitAmount: string;
+  soldAmount: string;
+  endTime: string;
+  startTime: string;
+}
+⋮----
+export interface EarnSharkfinProductsV2 {
+  resultList: EarnSharkfinProductV2[];
+  endId: string;
+}
+⋮----
+export interface EarnSharkfinAccountV2 {
+  btcSubscribeAmount: string;
+  usdtSubscribeAmount: string;
+  btcHistoricalAmount: string;
+  usdtHistoricalAmount: string;
+  btcTotalEarning: string;
+  usdtTotalEarning: string;
+}
+⋮----
+export interface EarnSharkfinAssetV2 {
+  productId: string;
+  interestStartTime: string;
+  interestEndTime: string;
+  productCoin: string;
+  subscribeCoin: string;
+  trend: string;
+  settleTime: string;
+  interestAmount: string;
+  productStatus: string;
+}
+⋮----
+export interface EarnSharkfinAssetsV2 {
+  resultList: EarnSharkfinAssetV2[];
+  endId: string;
+}
+⋮----
+export interface EarnSharkfinRecordV2 {
+  orderId: string;
+  product: string;
+  period: string;
+  amount: string;
+  ts: string;
+  type: string;
+}
+export interface EarnSharkfinRecordsV2 {
+  resultList: EarnSharkfinRecordV2[];
+  endId: string;
+}
+⋮----
+export interface EarnSharkfinSubscriptionDetailV2 {
+  productCoin: string;
+  subscribeCoin: string;
+  interestTime: string;
+  expirationTime: string;
+  minPrice: string;
+  currentPrice: string;
+  maxPrice: string;
+  minRate: string;
+  defaultRate: string;
+  maxRate: string;
+  period: string;
+  productMinAmount: string;
+  availableBalance: string;
+  userAmount: string;
+  remainingAmount: string;
+  profitPrecision: string;
+  subscribePrecision: string;
+}
+⋮----
+/**
+ *
+ *
+ * Earn | Loan
+ *
+ *
+ */
+⋮----
+export interface EarnLoanCurrencyLoanInfoV2 {
+  coin: string;
+  hourRate7D: string;
+  rate7D: string;
+  hourRate30D: string;
+  rate30D: string;
+  minUsdt: string;
+  maxUsdt: string;
+  min: string;
+  max: string;
+}
+export interface EarnLoanCurrencyPledgeInfoV2 {
+  coin: string;
+  initRate: string;
+  supRate: string;
+  forceRate: string;
+  minUsdt: string;
+  maxUsdt: string;
+}
+⋮----
+export interface EarnLoanCurrenciesV2 {
+  loanInfos: EarnLoanCurrencyLoanInfoV2[];
+  pledgeInfos: EarnLoanCurrencyPledgeInfoV2[];
+}
+⋮----
+export interface EarnLoanOrdersV2 {
+  orderId: string;
+  loanCoin: string;
+  loanAmount: string;
+  interestAmount: string;
+  hourInterestRate: string;
+  pledgeCoin: string;
+  pledgeAmount: string;
+  pledgeRate: string;
+  supRate: string;
+  forceRate: string;
+  borrowTime: string;
+  expireTime: string;
+}
+⋮----
+export interface EarnLoanRepayResponseV2 {
+  loanCoin: string;
+  pledgeCoin: string;
+  repayAmount: string;
+  payInterest: string;
+  repayLoanAmount: string;
+  repayUnlockAmount: string;
+}
+⋮----
+export interface EarnLoanRepayHistoryV2 {
+  orderId: string;
+  loanCoin: string;
+  pledgeCoin: string;
+  repayAmount: string;
+  payInterest: string;
+  repayLoanAmount: string;
+  repayUnlockAmount: string;
+  repayTime: string;
+}
+⋮----
+export interface EarnLoanPledgeRateHistoryV2 {
+  loanCoin: string;
+  pledgeCoin: string;
+  orderId: string;
+  reviseTime: string;
+  reviseSide: string;
+  reviseAmount: string;
+  afterPledgeRate: string;
+  beforePledgeRate: string;
+}
+⋮----
+export interface EarnLoanHistoryV2 {
+  orderId: string;
+  loanCoin: string;
+  pledgeCoin: string;
+  initPledgeAmount: string;
+  initLoanAmount: string;
+  hourRate: string;
+  daily: string;
+  borrowTime: string;
+  status: string;
+}
+⋮----
+export interface EarnLoanDebtPledgeInfoV2 {
+  coin: string;
+  amount: string;
+  amountUsdt: string;
+}
+⋮----
+export interface EarnLoanDebtLoanInfoV2 {
+  coin: string;
+  amount: string;
+  amountUsdt: string;
+}
+⋮----
+export interface EarnLoanDebtsV2 {
+  pledgeInfos: EarnLoanDebtPledgeInfoV2[];
+  loanInfos: EarnLoanDebtLoanInfoV2[];
+}
+⋮----
+export interface EarnLoanLiquidationRecordsV2 {
+  orderId: string;
+  loanCoin: string;
+  pledgeCoin: string;
+  reduceTime: string;
+  pledgeRate: string;
+  pledgePrice: string;
+  status: string;
+  pledgeAmount: string;
+  reduceFee: string;
+  residueAmount: string;
+  runlockAmount: string;
+  repayLoanAmount: string;
+}
+⋮----
+/**
+ *
+ *
+ * Earn | On-Chain Elite
+ *
+ *
+ */
+⋮----
+export interface EarnEliteSubscriptionCoinV2 {
+  subscriptionCoin: string;
+  precision: string;
+  feeRate: string;
+  exchangeRate: string;
+  remainQuota?: string;
+  minAmount?: string;
+}
+⋮----
+export interface EarnEliteProductV2 {
+  productId: string;
+  coin: string;
+  minApr: string;
+  maxApr: string;
+  subscriptionCoinList: EarnEliteSubscriptionCoinV2[];
+  sellOut: 'YES' | 'NO' | string;
+}
+⋮----
+export interface EarnEliteAssetProjectV2 {
+  projectName: string;
+}
+⋮----
+export interface EarnEliteAssetV2 {
+  productId: string;
+  productCoin: string;
+  holdingAmount: string;
+  usdtHoldingAmount: string;
+  exchangeRate: string;
+  apr: string;
+  minApy?: string;
+  maxApy?: string;
+  subscriptionCoin: string;
+  exchangeAmount: string;
+  projectList?: EarnEliteAssetProjectV2[];
+  unsettledBGPoints: string;
+  interestCoin: string;
+  totalProfit: string;
+}
+⋮----
+export interface EarnEliteAssetsV2 {
+  resultList: EarnEliteAssetV2[];
+}
+⋮----
+export interface EarnEliteRecordV2 {
+  recordId: string;
+  productId: string;
+  coin: string;
+  status: string;
+  exchangeRate: string;
+  receivedCoin: string;
+  receivedAmount: string;
+  investAmount: string;
+  feeRate: string;
+  redeemType?: string | string[];
+  receivingAccount: string;
+  actualReceivingAccount: string;
+  paymentAccount?: string[];
+  settlePoints: string;
+  fee: string;
+}
+⋮----
+export interface EarnEliteRecordsV2 {
+  recordList: EarnEliteRecordV2[];
+  endId: string;
+}
+⋮----
+export interface EarnEliteSubscribeInfoV2 {
+  productSubId: string;
+  minAmount: string;
+  remainQuota: string;
+  exchangeRate: string;
+  productCoin: string;
+  interestTime: string;
+  settleTime: string;
+  precision: string;
+  feeRate: string;
+  /** Present for BGUSD per API docs. */
+  subscriptionCoinList?: EarnEliteSubscriptionCoinV2[];
+}
+⋮----
+/** Present for BGUSD per API docs. */
+⋮----
+export interface EarnEliteSubscribeResultV2 {
+  orderId: string;
+}
+⋮----
+export interface EarnEliteSubscribeStatusV2 {
+  result: 'settled' | 'pending' | 'rejected' | string;
+}
+⋮----
+export interface EarnEliteRedeemInfoBgusdReceiveCoinV2 {
+  bgusdReceiveCoin: string;
+  bgusdExchangeRate: string;
+}
+⋮----
+export interface EarnEliteRedeemModeV2 {
+  redeemFeeRate: string;
+  remainQuota: string;
+  redeemType: 'fast' | 'standard' | string;
+  redeemScale: string;
+  redeemDelayDate: string;
+  minRedeemAmount: string;
+  redeemTime: string;
+}
+⋮----
+export interface EarnEliteRedeemInfoV2 {
+  productId: string;
+  productSubId: string;
+  productCoin: string;
+  subscriptionCoin: string;
+  profitCoin: string;
+  exchangeRate: string;
+  totalUnPayInterestAmount: string;
+  preSettleApr: string;
+  receivedCoin: string;
+  unsettledPoints: string;
+  bgusdReceiveCoinList: EarnEliteRedeemInfoBgusdReceiveCoinV2[];
+  redeemModeList: EarnEliteRedeemModeV2[];
+}
+⋮----
+export interface RedeemEarnEliteResultV2 {
+  orderId: string;
 }
 
 ================
@@ -3580,191 +4223,6 @@ File: src/constants/enum.ts
 /** Parameter verification exception margin mode == FIXED */
 
 ================
-File: src/types/request/v2/earn.ts
-================
-/**
- *
- *
- * Earn | Savings
- *
- *
- */
-⋮----
-export interface GetEarnSavingsAssetsRequestV2 {
-  periodType: string;
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  idLessThan?: string;
-}
-⋮----
-export interface GetEarnSavingsRecordsRequestV2 {
-  coin?: string;
-  periodType: string;
-  orderType?: string;
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  idLessThan?: string;
-}
-⋮----
-export interface RedeemSavingsRequestV2 {
-  productId: string;
-  orderId?: string;
-  periodType: string;
-  amount: string;
-}
-⋮----
-/**
- *
- *
- * Earn | Shark Fin
- *
- *
- */
-⋮----
-export interface GetSharkfinAssetsRequestV2 {
-  status: string;
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  idLessThan?: string;
-}
-⋮----
-export interface GetSharkfinRecordsRequestV2 {
-  coin?: string;
-  type: string;
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  idLessThan?: string;
-}
-⋮----
-/**
- *
- *
- * Earn | Loan
- *
- *
- */
-⋮----
-export interface GetLoanEstInterestAndBorrowableRequestV2 {
-  loanCoin: string;
-  pledgeCoin: string;
-  daily: 'SEVEN' | 'THIRTY';
-  pledgeAmount?: string;
-}
-⋮----
-export interface BorrowLoanRequestV2 {
-  loanCoin: string;
-  pledgeCoin: string;
-  daily: 'SEVEN' | 'THIRTY';
-  pledgeAmount?: string;
-  loanAmount?: string;
-}
-⋮----
-export interface RepayLoanRequestV2 {
-  orderId: string;
-  amount?: string;
-  repayUnlock?: string;
-  repayAll: string;
-}
-⋮----
-export interface GetLoanRepayHistoryRequestV2 {
-  orderId?: string;
-  loanCoin?: string;
-  pledgeCoin?: string;
-  startTime: string;
-  endTime: string;
-  pageNo?: string;
-  pageSize?: string;
-}
-⋮----
-export interface ModifyLoanPledgeRateRequestV2 {
-  orderId: string;
-  amount: string;
-  pledgeCoin: string;
-  reviseType: string;
-}
-⋮----
-export interface GetLoanPledgeRateHistoryRequestV2 {
-  orderId?: string;
-  reviseSide?: string;
-  pledgeCoin?: string;
-  startTime: string;
-  endTime: string;
-  pageNo?: string;
-  pageSize?: string;
-}
-⋮----
-export interface GetLoanHistoryRequestV2 {
-  orderId?: string;
-  loanCoin?: string;
-  pledgeCoin?: string;
-  status?: string;
-  startTime: string;
-  endTime: string;
-  pageNo?: string;
-  pageSize?: string;
-}
-⋮----
-export interface GetLiquidationRecordsRequestV2 {
-  orderId?: string;
-  loanCoin?: string;
-  pledgeCoin?: string;
-  status?: string;
-  startTime: string;
-  endTime: string;
-  pageNo?: string;
-  pageSize?: string;
-}
-⋮----
-/**
- *
- *
- * Earn | On-Chain Elite
- *
- *
- */
-⋮----
-export interface GetEarnEliteRecordsRequestV2 {
-  type: 'subscribe' | 'redeem' | 'interest';
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  cursor?: string;
-}
-⋮----
-export interface GetEarnEliteSubscribeInfoRequestV2 {
-  productId: string;
-}
-⋮----
-export interface EarnEliteSubscribeRequestV2 {
-  productSubId: string;
-  amount: string;
-  coin?: string;
-  paymentAccount?: 'spot' | 'unified';
-}
-⋮----
-export interface GetEarnEliteSubscribeResultRequestV2 {
-  orderId: string;
-}
-⋮----
-export interface GetEarnEliteRedeemInfoRequestV2 {
-  productId: string;
-}
-⋮----
-export interface RedeemEarnEliteRequestV2 {
-  productId: string;
-  productSubId: string;
-  redeemType: 'fast' | 'standard';
-  amount: string;
-  receiveAccount: 'spot' | 'unified';
-  advancedSettle?: 'yes' | 'no';
-  coin?: string;
-}
-
-================
 File: src/types/request/v2/instloan.ts
 ================
 export interface GetInstLoanProductInfoRequestV2 {
@@ -4727,6 +5185,431 @@ export interface GetRealityStockInfoRequestV3 {
 }
 
 ================
+File: src/types/response/v2/broker.ts
+================
+/**
+ *
+ * * Broker | Subaccount
+ *
+ */
+⋮----
+export interface CreateSubaccountResponseV2 {
+  subUid: string;
+  subaccountName: string;
+  status: string;
+  permList: string[];
+  label: string;
+  cTime: string;
+}
+⋮----
+export interface BrokerSubaccountV2 {
+  subUid: string;
+  subaccountName: string;
+  status: string;
+  permList: string[];
+  label: string;
+  language: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+export interface ModifySubaccountResponseV2 {
+  subUid: string;
+  subaccountName: string;
+  status: string;
+  permList: string[];
+  label: string;
+  language: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+export interface SubaccountEmailV2 {
+  subUid: string;
+  subaccountName: string;
+  subaccountEmail: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+export interface BrokerSubaccountSpotAssetV2 {
+  coin: string;
+  available: string;
+  frozen: string;
+  locked: string;
+  uTime: string;
+}
+⋮----
+export interface BrokerSubaccountFutureAssetV2 {
+  marginCoin: string;
+  available: string;
+  frozen: string;
+  locked: string;
+  crossedMaxAvailable: string;
+  isolatedMaxAvailable: string;
+  maxTransferOut: string;
+  accountEquity: string;
+  usdtEquity: string;
+  btcEquity: string;
+  uTime: string;
+}
+⋮----
+export interface CreateSubaccountDepositAddressV2 {
+  subUid: string;
+  coin: string;
+  address: string;
+  chain: string;
+  tag: string;
+  url: string;
+  cTime: string;
+}
+⋮----
+export interface SubaccountDepositV2 {
+  orderId: string;
+  txId: string;
+  coin: string;
+  type: string;
+  dest: string;
+  amount: string;
+  status: string;
+  fromAddress: string;
+  toAddress: string;
+  fee: string;
+  chain: string;
+  confirm: string;
+  tag: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+export interface BrokerSubaccountWithdrawalV2 {
+  orderId: string;
+  txId: string;
+  coin: string;
+  type: string;
+  dest: string;
+  amount: string;
+  status: string;
+  fromAddress: string;
+  toAddress: string;
+  fee: string;
+  chain: string;
+  confirm: string;
+  tag: string;
+  userId: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+/**
+ *
+ *  Broker | Api Key
+ *
+ */
+⋮----
+export interface CreateSubaccountApiKeyResponseV2 {
+  subUid: string;
+  apiKey: string;
+  secretKey: string;
+  label: string;
+  ipList: string[];
+  permType: string;
+  permList: string[];
+}
+⋮----
+export interface SubaccountApiKeyV2 {
+  subUid: string;
+  label: string;
+  apiKey: string;
+  secretKey: string;
+  permType: string;
+  permList: string[];
+  ipList: string[];
+}
+⋮----
+export interface ModifySubaccountApiKeyResponseV2 {
+  subUid: string;
+  apiKey: string;
+  label: string;
+  ipList: string[];
+  permType: string;
+  permList: string[];
+}
+⋮----
+/**
+ *
+ * * Broker | All Sub-accounts Deposit and Withdrawal Records
+ *
+ */
+⋮----
+export interface AllSubDepositWithdrawalRecordV2 {
+  uid: string;
+  txId: string;
+  type: 'deposit' | 'withdrawal';
+  subType: 'onchain' | 'internal' | 'fast';
+  coin: string;
+  amount: string;
+  status: 'pending' | 'fail' | 'success';
+  ts: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Subaccounts
+ *
+ */
+⋮----
+export interface BrokerSubaccountInfoV2 {
+  uid: string;
+  asset: string;
+  firstTimeDeposit: string;
+  firstTimeTrade: string;
+  registerTime: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Commissions
+ *
+ */
+⋮----
+export interface BrokerCommissionV2 {
+  uid: string;
+  coin: string;
+  symbol: string;
+  dealtAmount: string;
+  totalFee: string;
+  deductedFee: string;
+  paidFee: string;
+  markUpFee: string;
+  totalCommission: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Trade Volume
+ *
+ */
+⋮----
+export interface BrokerTradeVolumeV2 {
+  uid: string;
+  volume: string;
+  spotVolume: string;
+  futureVolume: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Total Commission
+ *
+ */
+⋮----
+export interface BrokerTotalCommissionV2 {
+  date: string;
+  totalTradingVolume: string;
+  totalActiveTraders: string;
+  totalCommission: string;
+  spot: {
+    spotTradingVolume: string;
+    spotTradingFee: string;
+    spotPureTradingFee: string;
+    spotCommission: string;
+  };
+  futures: {
+    futuresTradingVolume: string;
+    futuresTradingFee: string;
+    futuresPureTradingFee: string;
+    futuresCommission: string;
+  };
+}
+⋮----
+/**
+ *
+ * * Broker | Order Commission
+ *
+ */
+⋮----
+export interface BrokerOrderCommissionItemV2 {
+  fillId: string;
+  orderId: string;
+  ts: string;
+  clientOid: string;
+  bizType: 'spot' | 'futures';
+  subBizType:
+    | 'spot_trade'
+    | 'spot_margin'
+    | 'usdt_futures'
+    | 'coin_futures'
+    | 'usdc_futures';
+  symbol: string;
+  volume: string;
+  fee: string;
+  pureFee: string;
+  rebateAmount: string;
+}
+⋮----
+export interface BrokerOrderCommissionV2 {
+  commissionlist: BrokerOrderCommissionItemV2[];
+  endId: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Rebate Info
+ *
+ */
+⋮----
+export interface BrokerRebateInfoV2 {
+  affiliationType: 'affiliate' | 'official';
+  userLevel: string;
+  clientSpotRebateRatio: string;
+  clientFuturesRebateRatio: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Agent (affiliate) customer APIs
+ *
+ */
+⋮----
+export interface AgentCustomerCommissionItemV2 {
+  uid: string;
+  date: string;
+  coin: string;
+  symbol: string;
+  productType:
+    | 'SPOT'
+    | 'MARGIN'
+    | 'USDT-FUTURES'
+    | 'COIN-FUTURES'
+    | 'USDC-FUTURES'
+    | string;
+  dealAmount: string;
+  fee: string;
+  feeDeduction: string;
+  activityBonusDeduct: string;
+  spotCouponDeduct: string;
+  futuresCouponDeduct: string;
+  spotFeeDiscountDeduct: string;
+  negativeMakerFeeDeduct: string;
+  feePaid: string;
+  rebateAmount: string;
+  userTotalRebateAmount: string;
+  dayTotalRebateAmount: string;
+  totalRebateAmount: string;
+}
+⋮----
+export interface AgentCustomerCommissionsV2 {
+  endId: string;
+  commissionList: AgentCustomerCommissionItemV2[];
+}
+⋮----
+export interface AgentSubCustomerItemV2 {
+  uid: string;
+  registerTime: string;
+}
+⋮----
+export interface AgentSubCustomerListV2 {
+  list: AgentSubCustomerItemV2[];
+  minId: string;
+}
+⋮----
+export interface AgentCustomerTradeVolumeItemV2 {
+  uid: string;
+  /** API field name (Bitget spelling). */
+  volumn: string;
+  spotVolume: string;
+  futuresVolume: string;
+  time: string;
+}
+⋮----
+/** API field name (Bitget spelling). */
+⋮----
+export interface AgentCustomerListItemV2 {
+  uid: string;
+  registerTime: string;
+}
+⋮----
+export interface AgentCustomerKycItemV2 {
+  uid: string;
+  kycResult: 'passed' | 'not_passed' | string;
+}
+⋮----
+export interface AgentCustomerKycResultV2 {
+  userList: AgentCustomerKycItemV2[];
+  endId: string;
+}
+⋮----
+export interface AgentCustomerDepositItemV2 {
+  orderId: string;
+  uid: string;
+  depositTime: string;
+  depositCoin: string;
+  depositAmount: string;
+}
+⋮----
+export interface AgentCustomerAssetItemV2 {
+  balance: string;
+  uid: string;
+  uTime: string;
+  remark: string;
+}
+⋮----
+export interface AgentCommissionDetailItemV2 {
+  uid: string;
+  bizType: 'spot' | 'futures' | string;
+  subBizType: string;
+  symbol: string;
+  coin: string;
+  fee: string;
+  volume: string;
+  activityBonusDeduct: string;
+  spotCouponDeduct: string;
+  futuresCouponDeduct: string;
+  spotFeeDiscountDeduct: string;
+  negativeMakerFeeDeduct: string;
+  feePaid: string;
+  directCommission: string;
+  subCommission: string;
+  partnerCommission: string;
+  partnerActualCommission: string;
+  traderType: string;
+  apiType: string;
+  status: 'settled' | 'unsettled' | 'notIssued' | string;
+  startCalculationTime: string;
+  endCalculationTime: string;
+}
+⋮----
+export interface AgentCommissionDetailV2 {
+  endId: string;
+  commissionList: AgentCommissionDetailItemV2[];
+}
+⋮----
+export interface SubAffiliateRebateRateV2 {
+  rebateType: string;
+  rebateRate: string;
+}
+⋮----
+export interface SubAffiliateInfoItemV2 {
+  uid: string;
+  uplineName: string;
+  rebateRateList: SubAffiliateRebateRateV2[];
+  verificationStatus: string;
+  directReferrals: string;
+  subAffiliates: string;
+  subAffiliateDirectReferrals: string;
+  volume: string;
+  deposit: string;
+  transactionFee: string;
+  rebate: string;
+}
+⋮----
+export interface SubAffiliateInfoV2 {
+  list: SubAffiliateInfoItemV2[];
+  endId: string;
+}
+
+================
 File: src/types/response/v2/common.ts
 ================
 /**
@@ -5165,464 +6048,6 @@ export interface BGBConvertHistoryV2 {
 }
 
 ================
-File: src/types/response/v2/earn.ts
-================
-/**
- *
- *
- * Earn | Savings
- *
- *
- */
-⋮----
-export interface EarnSavingsProductsV2 {
-  productId: string;
-  coin: string;
-  periodType: string;
-  period: string;
-  apyType: string;
-  advanceRedeem: string;
-  settleMethod: string;
-  apyList: {
-    rateLevel: string;
-    minStepVal: string;
-    maxStepVal: string;
-    currentApy: string;
-  }[];
-  status: string;
-  productLevel: string;
-}
-⋮----
-export interface EarnSavingsAccountV2 {
-  btcAmount: string;
-  usdtAmount: string;
-  btc24hEarning: string;
-  usdt24hEarning: string;
-  btcTotalEarning: string;
-  usdtTotalEarning: string;
-}
-⋮----
-export interface EarnSavingsAssetV2 {
-  productId: string;
-  orderId: string;
-  productCoin: string;
-  interestCoin: string;
-  periodType: string;
-  period: string;
-  holdAmount: string;
-  lastProfit: string;
-  totalProfit: string;
-  holdDays: string;
-  status: string;
-  allowRedemption: string;
-  productLevel: string;
-  apy: {
-    rateLevel: string;
-    minApy: string;
-    maxApy: string;
-    currentApy: string;
-  }[];
-}
-⋮----
-export interface EarnSavingsAssetsV2 {
-  resultList: EarnSavingsAssetV2[];
-  endId: string;
-}
-⋮----
-export interface EarnSavingsRecordV2 {
-  orderId: string;
-  coinName: string;
-  settleCoinName: string;
-  productType: string;
-  period: string;
-  productLevel: string;
-  amount: string;
-  ts: string;
-  orderType: string;
-}
-⋮----
-export interface EarnSavingsRecordsV2 {
-  resultList: EarnSavingsRecordV2[];
-  endId: string;
-}
-⋮----
-export interface EarnSavingsSubscriptionDetailV2 {
-  singleMinAmount: string;
-  singleMaxAmount: string;
-  remainingAmount: string;
-  subscribePrecision: string;
-  profitPrecision: string;
-  subscribeTime: string;
-  interestTime: string;
-  settleTime: string;
-  expireTime: string;
-  redeemTime: string;
-  settleMethod: string;
-  apyList: {
-    rateLevel: string;
-    minStepVal: string;
-    maxStepVal: string;
-    currentApy: string;
-  }[];
-  redeemDelay: string;
-}
-⋮----
-/**
- *
- *
- * Earn | Earn Account
- *
- *
- */
-⋮----
-/**
- *
- *
- * Earn | Shark Fin
- *
- *
- */
-⋮----
-export interface EarnSharkfinProductV2 {
-  productId: string;
-  productName: string;
-  productCoin: string;
-  subscribeCoin: string;
-  farmingStartTime: string;
-  farmingEndTime: string;
-  lowerRate: string;
-  defaultRate: string;
-  upperRate: string;
-  period: string;
-  interestStartTime: string;
-  status: string;
-  minAmount: string;
-  limitAmount: string;
-  soldAmount: string;
-  endTime: string;
-  startTime: string;
-}
-⋮----
-export interface EarnSharkfinProductsV2 {
-  resultList: EarnSharkfinProductV2[];
-  endId: string;
-}
-⋮----
-export interface EarnSharkfinAccountV2 {
-  btcSubscribeAmount: string;
-  usdtSubscribeAmount: string;
-  btcHistoricalAmount: string;
-  usdtHistoricalAmount: string;
-  btcTotalEarning: string;
-  usdtTotalEarning: string;
-}
-⋮----
-export interface EarnSharkfinAssetV2 {
-  productId: string;
-  interestStartTime: string;
-  interestEndTime: string;
-  productCoin: string;
-  subscribeCoin: string;
-  trend: string;
-  settleTime: string;
-  interestAmount: string;
-  productStatus: string;
-}
-⋮----
-export interface EarnSharkfinAssetsV2 {
-  resultList: EarnSharkfinAssetV2[];
-  endId: string;
-}
-⋮----
-export interface EarnSharkfinRecordV2 {
-  orderId: string;
-  product: string;
-  period: string;
-  amount: string;
-  ts: string;
-  type: string;
-}
-export interface EarnSharkfinRecordsV2 {
-  resultList: EarnSharkfinRecordV2[];
-  endId: string;
-}
-⋮----
-export interface EarnSharkfinSubscriptionDetailV2 {
-  productCoin: string;
-  subscribeCoin: string;
-  interestTime: string;
-  expirationTime: string;
-  minPrice: string;
-  currentPrice: string;
-  maxPrice: string;
-  minRate: string;
-  defaultRate: string;
-  maxRate: string;
-  period: string;
-  productMinAmount: string;
-  availableBalance: string;
-  userAmount: string;
-  remainingAmount: string;
-  profitPrecision: string;
-  subscribePrecision: string;
-}
-⋮----
-/**
- *
- *
- * Earn | Loan
- *
- *
- */
-⋮----
-export interface EarnLoanCurrencyLoanInfoV2 {
-  coin: string;
-  hourRate7D: string;
-  rate7D: string;
-  hourRate30D: string;
-  rate30D: string;
-  minUsdt: string;
-  maxUsdt: string;
-  min: string;
-  max: string;
-}
-export interface EarnLoanCurrencyPledgeInfoV2 {
-  coin: string;
-  initRate: string;
-  supRate: string;
-  forceRate: string;
-  minUsdt: string;
-  maxUsdt: string;
-}
-⋮----
-export interface EarnLoanCurrenciesV2 {
-  loanInfos: EarnLoanCurrencyLoanInfoV2[];
-  pledgeInfos: EarnLoanCurrencyPledgeInfoV2[];
-}
-⋮----
-export interface EarnLoanOrdersV2 {
-  orderId: string;
-  loanCoin: string;
-  loanAmount: string;
-  interestAmount: string;
-  hourInterestRate: string;
-  pledgeCoin: string;
-  pledgeAmount: string;
-  pledgeRate: string;
-  supRate: string;
-  forceRate: string;
-  borrowTime: string;
-  expireTime: string;
-}
-⋮----
-export interface EarnLoanRepayResponseV2 {
-  loanCoin: string;
-  pledgeCoin: string;
-  repayAmount: string;
-  payInterest: string;
-  repayLoanAmount: string;
-  repayUnlockAmount: string;
-}
-⋮----
-export interface EarnLoanRepayHistoryV2 {
-  orderId: string;
-  loanCoin: string;
-  pledgeCoin: string;
-  repayAmount: string;
-  payInterest: string;
-  repayLoanAmount: string;
-  repayUnlockAmount: string;
-  repayTime: string;
-}
-⋮----
-export interface EarnLoanPledgeRateHistoryV2 {
-  loanCoin: string;
-  pledgeCoin: string;
-  orderId: string;
-  reviseTime: string;
-  reviseSide: string;
-  reviseAmount: string;
-  afterPledgeRate: string;
-  beforePledgeRate: string;
-}
-⋮----
-export interface EarnLoanHistoryV2 {
-  orderId: string;
-  loanCoin: string;
-  pledgeCoin: string;
-  initPledgeAmount: string;
-  initLoanAmount: string;
-  hourRate: string;
-  daily: string;
-  borrowTime: string;
-  status: string;
-}
-⋮----
-export interface EarnLoanDebtPledgeInfoV2 {
-  coin: string;
-  amount: string;
-  amountUsdt: string;
-}
-⋮----
-export interface EarnLoanDebtLoanInfoV2 {
-  coin: string;
-  amount: string;
-  amountUsdt: string;
-}
-⋮----
-export interface EarnLoanDebtsV2 {
-  pledgeInfos: EarnLoanDebtPledgeInfoV2[];
-  loanInfos: EarnLoanDebtLoanInfoV2[];
-}
-⋮----
-export interface EarnLoanLiquidationRecordsV2 {
-  orderId: string;
-  loanCoin: string;
-  pledgeCoin: string;
-  reduceTime: string;
-  pledgeRate: string;
-  pledgePrice: string;
-  status: string;
-  pledgeAmount: string;
-  reduceFee: string;
-  residueAmount: string;
-  runlockAmount: string;
-  repayLoanAmount: string;
-}
-⋮----
-/**
- *
- *
- * Earn | On-Chain Elite
- *
- *
- */
-⋮----
-export interface EarnEliteSubscriptionCoinV2 {
-  subscriptionCoin: string;
-  precision: string;
-  feeRate: string;
-  exchangeRate: string;
-  remainQuota?: string;
-  minAmount?: string;
-}
-⋮----
-export interface EarnEliteProductV2 {
-  productId: string;
-  coin: string;
-  minApr: string;
-  maxApr: string;
-  subscriptionCoinList: EarnEliteSubscriptionCoinV2[];
-  sellOut: 'YES' | 'NO' | string;
-}
-⋮----
-export interface EarnEliteAssetProjectV2 {
-  projectName: string;
-}
-⋮----
-export interface EarnEliteAssetV2 {
-  productId: string;
-  productCoin: string;
-  holdingAmount: string;
-  usdtHoldingAmount: string;
-  exchangeRate: string;
-  apr: string;
-  minApy?: string;
-  maxApy?: string;
-  subscriptionCoin: string;
-  exchangeAmount: string;
-  projectList?: EarnEliteAssetProjectV2[];
-  unsettledBGPoints: string;
-  interestCoin: string;
-  totalProfit: string;
-}
-⋮----
-export interface EarnEliteAssetsV2 {
-  resultList: EarnEliteAssetV2[];
-}
-⋮----
-export interface EarnEliteRecordV2 {
-  recordId: string;
-  productId: string;
-  coin: string;
-  status: string;
-  exchangeRate: string;
-  receivedCoin: string;
-  receivedAmount: string;
-  investAmount: string;
-  feeRate: string;
-  redeemType?: string | string[];
-  receivingAccount: string;
-  actualReceivingAccount: string;
-  paymentAccount?: string[];
-  settlePoints: string;
-  fee: string;
-}
-⋮----
-export interface EarnEliteRecordsV2 {
-  recordList: EarnEliteRecordV2[];
-  endId: string;
-}
-⋮----
-export interface EarnEliteSubscribeInfoV2 {
-  productSubId: string;
-  minAmount: string;
-  remainQuota: string;
-  exchangeRate: string;
-  productCoin: string;
-  interestTime: string;
-  settleTime: string;
-  precision: string;
-  feeRate: string;
-  /** Present for BGUSD per API docs. */
-  subscriptionCoinList?: EarnEliteSubscriptionCoinV2[];
-}
-⋮----
-/** Present for BGUSD per API docs. */
-⋮----
-export interface EarnEliteSubscribeResultV2 {
-  orderId: string;
-}
-⋮----
-export interface EarnEliteSubscribeStatusV2 {
-  result: 'settled' | 'pending' | 'rejected' | string;
-}
-⋮----
-export interface EarnEliteRedeemInfoBgusdReceiveCoinV2 {
-  bgusdReceiveCoin: string;
-  bgusdExchangeRate: string;
-}
-⋮----
-export interface EarnEliteRedeemModeV2 {
-  redeemFeeRate: string;
-  remainQuota: string;
-  redeemType: 'fast' | 'standard' | string;
-  redeemScale: string;
-  redeemDelayDate: string;
-  minRedeemAmount: string;
-  redeemTime: string;
-}
-⋮----
-export interface EarnEliteRedeemInfoV2 {
-  productId: string;
-  productSubId: string;
-  productCoin: string;
-  subscriptionCoin: string;
-  profitCoin: string;
-  exchangeRate: string;
-  totalUnPayInterestAmount: string;
-  preSettleApr: string;
-  receivedCoin: string;
-  unsettledPoints: string;
-  bgusdReceiveCoinList: EarnEliteRedeemInfoBgusdReceiveCoinV2[];
-  redeemModeList: EarnEliteRedeemModeV2[];
-}
-⋮----
-export interface RedeemEarnEliteResultV2 {
-  orderId: string;
-}
-
-================
 File: src/types/response/v2/instloan.ts
 ================
 export interface InstLoanProductInfoV2 {
@@ -5685,6 +6110,445 @@ export interface InstLoanLTVConvertV2 {
     amount: string;
     convertedUsdtAmount: string;
   }[];
+}
+
+================
+File: src/types/response/v2/spot.ts
+================
+/**
+ *
+ * * Spot | Market
+ *
+ */
+⋮----
+export interface SpotCoinChainV2 {
+  chain: string;
+  needTag: boolean;
+  withdrawable: boolean;
+  rechargeable: boolean;
+  withdrawFee: string;
+  extraWithdrawFee: string;
+  depositConfirm: string;
+  withdrawConfirm: string;
+  minDepositAmount: string;
+  minWithdrawAmount: string;
+  browserUrl: string;
+  contractAddress: string;
+  withdrawStep: string;
+  withdrawMinScale: string;
+  congestion: string;
+}
+⋮----
+export interface SpotCoinInfoV2 {
+  coinId: string;
+  coin: string;
+  transfer: boolean;
+  chains: SpotCoinChainV2[];
+}
+⋮----
+export interface SpotSymbolInfoV2 {
+  symbol: string;
+  baseCoin: string;
+  quoteCoin: string;
+  minTradeAmount: string;
+  maxTradeAmount: string;
+  takerFeeRate: string;
+  makerFeeRate: string;
+  pricePrecision: string;
+  quantityPrecision: string;
+  quotePrecision: string;
+  minTradeUSDT: string;
+  status: string;
+  buyLimitPriceRatio: string;
+  sellLimitPriceRatio: string;
+  orderQuantity: string;
+  areaSymbol: string;
+  maxLimitOrderValue?: string;
+  maxMarketOrderValue?: string;
+}
+⋮----
+export interface SpotVipFeeRateV2 {
+  level: number;
+  dealAmount: string;
+  assetAmount: string;
+  takerFeeRate: string;
+  makerFeeRate: string;
+  btcWithdrawAmount: string;
+  usdtWithdrawAmount: string;
+}
+⋮----
+export interface SpotTickerV2 {
+  symbol: string;
+  high24h: string;
+  open: string;
+  low24h: string;
+  lastPr: string;
+  quoteVolume: string;
+  baseVolume: string;
+  usdtVolume: string;
+  bidPr: string;
+  askPr: string;
+  bidSz: string;
+  askSz: string;
+  openUtc: string;
+  ts: string;
+  changeUtc24h: string;
+  change24h: string;
+}
+⋮----
+export interface SpotCallAuctionV2 {
+  stage: string;
+  stageEndTime: string;
+  estOpeningPrice: string | null;
+  matchedVolume: string | null;
+  auctionEndTime: string;
+}
+⋮----
+export interface SpotMergeDepthV2 {
+  asks: [string, string][];
+  bids: [string, string][];
+  ts: string;
+  scale: string;
+  precision: string;
+  isMaxPrecision: string;
+}
+⋮----
+export interface SpotOrderBookDepthV2 {
+  asks: [string, string][];
+  bids: [string, string][];
+  ts: string;
+}
+⋮----
+export type SpotCandlestickV2 = [
+  string, // timestamp
+  string, // open
+  string, // high
+  string, // low
+  string, // close
+  string, // baseVolume
+  string, // usdtVolume
+  string, // quoteVolume
+];
+⋮----
+string, // timestamp
+string, // open
+string, // high
+string, // low
+string, // close
+string, // baseVolume
+string, // usdtVolume
+string, // quoteVolume
+⋮----
+export interface SpotTradeV2 {
+  symbol: string;
+  tradeId: string;
+  side: string;
+  price: string;
+  size: string;
+  ts: string;
+}
+⋮----
+/**
+ *
+ * * Spot | Trade
+ *
+ */
+⋮----
+export interface CancelAndSubmitSpotOrderResponseV2 {
+  orderId: string;
+  clientOid: string | null;
+  success: string;
+  msg: string | null;
+}
+⋮----
+export interface SubmitSpotBatchOrdersResponseV2 {
+  successList: {
+    orderId: string;
+    clientOid: string;
+  }[];
+  failureList: {
+    orderId: string;
+    clientOid: string;
+    errorMsg: string;
+    errorCode?: string;
+  }[];
+}
+⋮----
+export interface SpotOrderInfoV2 {
+  userId: string;
+  symbol: string;
+  orderId: string;
+  clientOid: string;
+  price: string;
+  size: string;
+  orderType: string;
+  side: string;
+  status: string;
+  priceAvg: string;
+  baseVolume: string;
+  quoteVolume: string;
+  enterPointSource: string;
+  feeDetail: {
+    BGB?: {
+      deduction: boolean;
+      feeCoinCode: string;
+      totalDeductionFee: string;
+      totalFee: string;
+    };
+    newFees?: {
+      c: number;
+      d: number;
+      deduction: boolean;
+      r: string;
+      t: string;
+      totalDeductionFee: number;
+    };
+  };
+  orderSource: string;
+  cancelReason: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+export interface SpotOpenOrderV2 {
+  userId: string;
+  symbol: string;
+  orderId: string;
+  clientOid: string;
+  priceAvg: string;
+  size: string;
+  orderType: string;
+  side: string;
+  status: string;
+  basePrice: string;
+  baseVolume: string;
+  quoteVolume: string;
+  enterPointSource: string;
+  orderSource?: string;
+  presetTakeProfitPrice: string;
+  executeTakeProfitPrice: string;
+  presetStopLossPrice: string;
+  executeStopLossPrice: string;
+  cTime: string;
+  uTime?: string;
+  tpslType: string;
+  triggerPrice: string | null;
+}
+⋮----
+export interface SpotFillV2 {
+  userId: string;
+  symbol: string;
+  orderId: string;
+  tradeId: string;
+  orderType: string;
+  side: string;
+  priceAvg: string;
+  size: string;
+  amount: string;
+  feeDetail: {
+    deduction: string;
+    feeCoin: string;
+    totalDeductionFee: string;
+    totalFee: string;
+  };
+  tradeScope: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+/**
+ *
+ * * Spot | Trigger Orders
+ *
+ */
+⋮----
+export interface SpotCurrentPlanOrderV2 {
+  orderId: string;
+  clientOid: string;
+  symbol: string;
+  size: string;
+  executePrice: string;
+  triggerPrice: string;
+  status: string;
+  orderType: string;
+  side: string;
+  planType: string;
+  triggerType: string;
+  enterPointSource: string;
+  uTime: string;
+  cTime: string;
+}
+⋮----
+export interface SpotHistoryPlanOrderV2 {
+  orderId: string;
+  clientOid: string;
+  symbol: string;
+  size: string;
+  executePrice: string;
+  triggerPrice: string;
+  status: string;
+  orderType: string;
+  side: string;
+  planType: string;
+  triggerType: string;
+  enterPointSource: string;
+  uTime: string;
+  cTime: string;
+}
+⋮----
+export interface SpotPlanSubOrderV2 {
+  orderId: string;
+  price: string;
+  type: string;
+  status: string;
+}
+⋮----
+export interface SpotCancelPlanOrdersV2 {
+  successList: {
+    orderId: string;
+    clientOid: string;
+  }[];
+  failureList: {
+    orderId: string;
+    clientOid: string;
+    errorMsg: string;
+  }[];
+}
+⋮----
+/**
+ *
+ * * Spot | Account
+ *
+ */
+⋮----
+export interface SpotAccountInfoV2 {
+  userId: string;
+  inviterId: string;
+  ips: string;
+  authorities: string[];
+  parentId: number;
+  traderType: string;
+  channelCode: string;
+  channel: string;
+  regisTime: string;
+}
+⋮----
+export interface SpotAccountAssetV2 {
+  coin: string;
+  available: string;
+  frozen: string;
+  locked: string;
+  limitAvailable: string;
+  uTime: string;
+}
+⋮----
+export interface SpotSubAccountAssetV2 {
+  coin: string;
+  available: string;
+  limitAvailable: string;
+  frozen: string;
+  locked: string;
+  uTime: string;
+}
+export interface SpotSubAccountAssetsV2 {
+  userId: number;
+  assetsList: SpotSubAccountAssetV2[];
+}
+⋮----
+export interface SpotAccountBillV2 {
+  cTime: string;
+  coin: string;
+  groupType: string;
+  businessType: string;
+  size: string;
+  balance: string;
+  fees: string;
+  billId: string;
+}
+⋮----
+export interface SpotMainSubTransferRecordV2 {
+  coin: string;
+  status: string;
+  toType: string;
+  fromType: string;
+  size: string;
+  ts: string;
+  clientOid: string;
+  transferId: string;
+  fromUserId: string;
+  toUserId: string;
+}
+⋮----
+export interface SpotTransferRecordV2 {
+  coin: string;
+  status: string;
+  toType: string;
+  toSymbol: string;
+  fromType: string;
+  fromSymbol: string;
+  size: string;
+  ts: string;
+  clientOid: string;
+  transferId: string;
+}
+⋮----
+export interface SpotDepositAddressV2 {
+  address: string;
+  chain: string;
+  coin: string;
+  tag: string;
+  url: string;
+}
+⋮----
+export interface SpotSubAccountDepositRecordV2 {
+  orderId: string;
+  tradeId: string;
+  coin: string;
+  size: string;
+  status: string;
+  toAddress: string;
+  dest: string;
+  chain: string;
+  fromAddress: string;
+  clientOid?: string;
+  confirm?: string;
+  tag?: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+export interface SpotWithdrawalRecordV2 {
+  orderId: string;
+  tradeId: string;
+  coin: string;
+  dest: string;
+  clientOid: string;
+  type: string;
+  tag: string;
+  size: string;
+  fee: string;
+  status: string;
+  toAddress: string;
+  fromAddress: string;
+  confirm: string;
+  chain: string;
+  cTime: string;
+  uTime: string;
+}
+⋮----
+export interface SpotDepositRecordV2 {
+  orderId: string;
+  tradeId: string;
+  coin: string;
+  type: string;
+  size: string;
+  status: string;
+  toAddress: string;
+  dest: string;
+  chain: string;
+  fromAddress: string;
+  cTime: string;
+  uTime: string;
 }
 
 ================
@@ -6606,6 +7470,296 @@ File: .npmrc
 ================
 min-release-age=30
 save-exact=true
+
+================
+File: src/types/request/v2/broker.ts
+================
+/**
+ *
+ * * Broker | Subaccount
+ *
+ */
+⋮----
+export interface GetSubAccountsRequestV2 {
+  limit?: string;
+  idLessThan?: string;
+  status?: 'normal' | 'freeze' | 'del';
+  startTime?: string;
+  endTime?: string;
+}
+⋮----
+export type SubAccountPermissionV2 =
+  | 'withdraw'
+  | 'transfer'
+  | 'spot_trade'
+  | 'contract_trade'
+  | 'read'
+  | 'deposit'
+  | 'margin_trade';
+⋮----
+export type SubAccountLanguageV2 =
+  | 'en_US'
+  | 'zh_CN'
+  | 'ja_JP'
+  | 'vi_VN'
+  | 'zh_TW'
+  | 'ru_RU'
+  | 'es_ES'
+  | 'tr_TR'
+  | 'fr_FR'
+  | 'de_DE'
+  | 'pt_PT'
+  | 'th_TH';
+⋮----
+export type SubAccountStatusV2 = 'normal' | 'freeze';
+⋮----
+export interface ModifySubRequestV2 {
+  subUid: string;
+  permList: SubAccountPermissionV2[];
+  status: SubAccountStatusV2;
+  language?: SubAccountLanguageV2;
+}
+⋮----
+export interface SubWithdrawalRequestV2 {
+  subUid: string;
+  coin: string;
+  dest: 'on_chain' | 'internal_transfer';
+  chain?: string;
+  address: string;
+  amount: string;
+  tag?: string;
+  clientOid?: string;
+}
+⋮----
+export interface SubDepositRecordsRequestV2 {
+  orderId?: string;
+  userId?: string;
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  idLessThan?: string;
+}
+⋮----
+export interface SubWithdrawalRecordsRequestV2 {
+  orderId?: string;
+  userId?: string;
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  idLessThan?: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Subaccount
+ *
+ */
+⋮----
+export interface CreateSubAccountApiKeyRequestV2 {
+  subUid: string;
+  passphrase: string;
+  label?: string;
+  ipList: string[];
+  permType: string;
+  permList: string[];
+}
+⋮----
+export interface ModifySubAccountApiKeyRequestV2 {
+  subUid: string;
+  apiKey: string;
+  label?: string;
+  passphrase: string;
+  ipList?: string[];
+  permType?: string;
+  permList: string[];
+}
+⋮----
+export interface DeleteSubAccountApiKeyRequestV2 {
+  subUid: string;
+  apiKey: string;
+}
+⋮----
+/**
+ *
+ * * Broker | All Sub-accounts Deposit and Withdrawal Records
+ *
+ */
+⋮----
+export interface GetAllSubDepositWithdrawalRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  idLessThan?: string;
+  type?: 'all' | 'deposit' | 'withdrawal';
+}
+⋮----
+/**
+ *
+ * * Broker | Subaccounts
+ *
+ */
+⋮----
+export interface GetBrokerSubaccountsRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  pageSize?: string;
+  pageNo?: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Commissions
+ *
+ */
+⋮----
+export interface GetBrokerCommissionsRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  pageSize?: string;
+  pageNo?: string;
+  bizType?: 'spot' | 'futures';
+  subBizType?:
+    | 'spot_trade'
+    | 'spot_margin'
+    | 'usdt_futures'
+    | 'usdc_futures'
+    | 'coin_futures';
+}
+⋮----
+/**
+ *
+ * * Broker | Trade Volume
+ *
+ */
+⋮----
+export interface GetBrokerTradeVolumeRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  pageSize?: string;
+  pageNo?: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Total Commission
+ *
+ */
+⋮----
+export interface GetBrokerTotalCommissionRequestV2 {
+  startTime?: string;
+  endTime?: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Order Commission
+ *
+ */
+⋮----
+export interface GetBrokerOrderCommissionRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  uid?: string;
+  orderId?: string;
+  idLessThan?: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Rebate Info
+ *
+ */
+⋮----
+export interface GetBrokerRebateInfoRequestV2 {
+  uid: string;
+}
+⋮----
+/**
+ *
+ * * Broker | Agent (affiliate) customer APIs
+ *
+ */
+⋮----
+export interface GetAgentCustomerCommissionsRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  idLessThan?: string;
+  limit?: string;
+  uid?: string;
+  coin?: string;
+  symbol?: string;
+  showSub?: 'yes' | 'no';
+}
+⋮----
+export interface GetAgentSubCustomerListRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  idLessThan?: string;
+  limit?: string;
+  uid?: string;
+  showSub?: 'yes' | 'no';
+}
+⋮----
+export interface AgentCustomerTradeVolumeRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  pageNo?: string;
+  pageSize?: string;
+  uid?: string;
+  showSub?: 'yes' | 'no';
+}
+⋮----
+export interface AgentCustomerListRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  pageNo?: string;
+  pageSize?: string;
+  uid?: string;
+  referralCode?: string;
+  showSub?: 'yes' | 'no';
+}
+⋮----
+export interface GetAgentCustomerKycResultRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  idLessThan?: string;
+  limit?: string;
+  uid?: string;
+  showSub?: 'yes' | 'no';
+}
+⋮----
+export interface AgentCustomerDepositRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  pageNo?: string;
+  pageSize?: string;
+  uid?: string;
+  showSub?: 'yes' | 'no';
+}
+⋮----
+export interface AgentCustomerAssetRequestV2 {
+  pageNo?: string;
+  pageSize?: string;
+  uid?: string;
+  showSub?: 'yes' | 'no';
+}
+⋮----
+export interface GetAgentCommissionDetailRequestV2 {
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  idLessThan?: string;
+}
+⋮----
+export interface GetSubAffiliateInfoRequestV2 {
+  uid?: string;
+  startTime?: string;
+  endTime?: string;
+  idLessThan?: string;
+  limit?: string;
+  includeDownLine?: 'yes' | 'no';
+}
 
 ================
 File: src/types/request/v2/common.ts
@@ -7623,6 +8777,249 @@ export interface GetCfdInstrumentsRequestV3 {
 }
 
 ================
+File: src/types/request/v3/earn.ts
+================
+/**
+ *
+ *
+ * Earn | On-Chain Elite (UTA)
+ *
+ *
+ */
+⋮----
+export interface GetEarnEliteRecordsRequestV3 {
+  type: 'subscribe' | 'redeem' | 'interest';
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  cursor?: string;
+}
+⋮----
+export interface GetEarnEliteSubscribeInfoRequestV3 {
+  productId: string;
+}
+⋮----
+export interface EarnEliteSubscribeRequestV3 {
+  productSubId: string;
+  amount: string;
+  coin?: string;
+  paymentAccount?: 'spot' | 'unified';
+}
+⋮----
+export interface GetEarnEliteSubscribeResultRequestV3 {
+  orderId: string;
+}
+⋮----
+export interface GetEarnEliteRedeemInfoRequestV3 {
+  productId: string;
+}
+⋮----
+export interface RedeemEarnEliteRequestV3 {
+  productId: string;
+  productSubId: string;
+  redeemType: 'fast' | 'standard';
+  amount: string;
+  receiveAccount: 'spot' | 'unified';
+  advancedSettle?: 'yes' | 'no';
+  coin?: string;
+}
+⋮----
+/**
+ *
+ *
+ * Earn | Cash+ (UTA)
+ * Master and sub-accounts can call these.
+ *
+ *
+ */
+⋮----
+export type EarnCashPlusRecordTypeV3 =
+  | 'subscribe'
+  | 'redeem'
+  | 'compound_interest'
+  | 'liquidation_redeem';
+⋮----
+export interface EarnCashPlusSubscribeRequestV3 {
+  /** From subscribe-info */
+  productSubId: string;
+  /** Subscription amount, in the subscription coin */
+  amount: string;
+  /**
+   * Debit account. funding (default), uta, or otc.
+   * Comma-separated when more than one, e.g. funding,uta.
+   */
+  accountType?: string;
+  /** Prevents a duplicate submit of the same subscription */
+  idempotentNo?: string;
+}
+⋮----
+/** From subscribe-info */
+⋮----
+/** Subscription amount, in the subscription coin */
+⋮----
+/**
+   * Debit account. funding (default), uta, or otc.
+   * Comma-separated when more than one, e.g. funding,uta.
+   */
+⋮----
+/** Prevents a duplicate submit of the same subscription */
+⋮----
+export interface GetEarnCashPlusSubscribeResultRequestV3 {
+  orderId: string;
+}
+⋮----
+export interface EarnCashPlusRedeemRequestV3 {
+  productSubId: string;
+  /** Amount of Cash+ to redeem */
+  amount: string;
+  /** Credit account. funding (default) or uta */
+  accountType?: 'funding' | 'uta';
+}
+⋮----
+/** Amount of Cash+ to redeem */
+⋮----
+/** Credit account. funding (default) or uta */
+⋮----
+export interface GetEarnCashPlusRedeemResultRequestV3 {
+  orderId: string;
+}
+⋮----
+export interface GetEarnCashPlusHistoryOrdersRequestV3 {
+  startTime?: string;
+  endTime?: string;
+  recordType?: EarnCashPlusRecordTypeV3;
+  /** Default 20, max 100 */
+  limit?: string;
+  /** Pass nextCursor from the previous page. Omit on the first page */
+  cursor?: string;
+}
+⋮----
+/** Default 20, max 100 */
+⋮----
+/** Pass nextCursor from the previous page. Omit on the first page */
+⋮----
+/**
+ *
+ *
+ * Earn | Savings (UTA)
+ *
+ *
+ */
+⋮----
+export interface GetEarnSavingsProductsRequestV3 {
+  coin?: string;
+  filter?: 'available' | 'held' | 'available_and_held' | 'all';
+}
+⋮----
+export interface GetEarnSavingsAssetsRequestV3 {
+  periodType: 'flexible' | 'fixed';
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  /** Pass endId from the previous response. Omit on the first page. */
+  cursor?: string;
+}
+⋮----
+/** Pass endId from the previous response. Omit on the first page. */
+⋮----
+export interface GetEarnSavingsRecordsRequestV3 {
+  coin?: string;
+  periodType: 'flexible' | 'fixed';
+  orderType?: 'subscribe' | 'redeem' | 'pay_interest' | 'deduction';
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  /** Pass endId from the previous response. Omit on the first page. */
+  cursor?: string;
+}
+⋮----
+/** Pass endId from the previous response. Omit on the first page. */
+⋮----
+export interface GetEarnSavingsSubscriptionRequestV3 {
+  productId: string;
+  periodType: 'flexible' | 'fixed';
+}
+⋮----
+export interface SubscribeSavingsRequestV3 {
+  productId: string;
+  periodType: 'flexible' | 'fixed';
+  amount: string;
+}
+⋮----
+export interface GetEarnSavingsSubscriptionResultRequestV3 {
+  orderId: string;
+  periodType: 'flexible' | 'fixed';
+}
+⋮----
+export interface RedeemSavingsRequestV3 {
+  productId: string;
+  /** Assets order ID returned by getEarnSavingsAssets */
+  orderId?: string;
+  periodType: 'flexible' | 'fixed';
+  amount: string;
+}
+⋮----
+/** Assets order ID returned by getEarnSavingsAssets */
+⋮----
+export interface GetEarnSavingsRedemptionResultRequestV3 {
+  orderId: string;
+  periodType: 'flexible' | 'fixed';
+}
+⋮----
+/**
+ *
+ *
+ * Earn | SharkFin (UTA)
+ *
+ *
+ */
+⋮----
+export interface GetSharkfinProductsRequestV3 {
+  coin: string;
+  limit?: string;
+  /** Pass endId from the previous response. Omit on the first page. */
+  cursor?: string;
+}
+⋮----
+/** Pass endId from the previous response. Omit on the first page. */
+⋮----
+export interface GetSharkfinAssetsRequestV3 {
+  status: 'subscribed' | 'settled';
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  /** Pass endId from the previous response. Omit on the first page. */
+  cursor?: string;
+}
+⋮----
+/** Pass endId from the previous response. Omit on the first page. */
+⋮----
+export interface GetSharkfinRecordsRequestV3 {
+  coin?: string;
+  type: 'subscription' | 'redemption' | 'interest';
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  /** Pass endId from the previous response. Omit on the first page. */
+  cursor?: string;
+}
+⋮----
+/** Pass endId from the previous response. Omit on the first page. */
+⋮----
+export interface GetSharkfinSubscriptionRequestV3 {
+  productId: string;
+}
+⋮----
+export interface SubscribeSharkfinRequestV3 {
+  productId: string;
+  amount: string;
+}
+⋮----
+export interface GetSharkfinSubscriptionResultRequestV3 {
+  orderId: string;
+}
+
+================
 File: src/types/request/v3/stockplus.ts
 ================
 /**
@@ -7798,431 +9195,6 @@ export interface GetStockPlusTransferRecordsRequestV3 {
   endTime?: string;
   limit?: string;
   cursor?: string;
-}
-
-================
-File: src/types/response/v2/broker.ts
-================
-/**
- *
- * * Broker | Subaccount
- *
- */
-⋮----
-export interface CreateSubaccountResponseV2 {
-  subUid: string;
-  subaccountName: string;
-  status: string;
-  permList: string[];
-  label: string;
-  cTime: string;
-}
-⋮----
-export interface BrokerSubaccountV2 {
-  subUid: string;
-  subaccountName: string;
-  status: string;
-  permList: string[];
-  label: string;
-  language: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-export interface ModifySubaccountResponseV2 {
-  subUid: string;
-  subaccountName: string;
-  status: string;
-  permList: string[];
-  label: string;
-  language: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-export interface SubaccountEmailV2 {
-  subUid: string;
-  subaccountName: string;
-  subaccountEmail: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-export interface BrokerSubaccountSpotAssetV2 {
-  coin: string;
-  available: string;
-  frozen: string;
-  locked: string;
-  uTime: string;
-}
-⋮----
-export interface BrokerSubaccountFutureAssetV2 {
-  marginCoin: string;
-  available: string;
-  frozen: string;
-  locked: string;
-  crossedMaxAvailable: string;
-  isolatedMaxAvailable: string;
-  maxTransferOut: string;
-  accountEquity: string;
-  usdtEquity: string;
-  btcEquity: string;
-  uTime: string;
-}
-⋮----
-export interface CreateSubaccountDepositAddressV2 {
-  subUid: string;
-  coin: string;
-  address: string;
-  chain: string;
-  tag: string;
-  url: string;
-  cTime: string;
-}
-⋮----
-export interface SubaccountDepositV2 {
-  orderId: string;
-  txId: string;
-  coin: string;
-  type: string;
-  dest: string;
-  amount: string;
-  status: string;
-  fromAddress: string;
-  toAddress: string;
-  fee: string;
-  chain: string;
-  confirm: string;
-  tag: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-export interface BrokerSubaccountWithdrawalV2 {
-  orderId: string;
-  txId: string;
-  coin: string;
-  type: string;
-  dest: string;
-  amount: string;
-  status: string;
-  fromAddress: string;
-  toAddress: string;
-  fee: string;
-  chain: string;
-  confirm: string;
-  tag: string;
-  userId: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-/**
- *
- *  Broker | Api Key
- *
- */
-⋮----
-export interface CreateSubaccountApiKeyResponseV2 {
-  subUid: string;
-  apiKey: string;
-  secretKey: string;
-  label: string;
-  ipList: string[];
-  permType: string;
-  permList: string[];
-}
-⋮----
-export interface SubaccountApiKeyV2 {
-  subUid: string;
-  label: string;
-  apiKey: string;
-  secretKey: string;
-  permType: string;
-  permList: string[];
-  ipList: string[];
-}
-⋮----
-export interface ModifySubaccountApiKeyResponseV2 {
-  subUid: string;
-  apiKey: string;
-  label: string;
-  ipList: string[];
-  permType: string;
-  permList: string[];
-}
-⋮----
-/**
- *
- * * Broker | All Sub-accounts Deposit and Withdrawal Records
- *
- */
-⋮----
-export interface AllSubDepositWithdrawalRecordV2 {
-  uid: string;
-  txId: string;
-  type: 'deposit' | 'withdrawal';
-  subType: 'onchain' | 'internal' | 'fast';
-  coin: string;
-  amount: string;
-  status: 'pending' | 'fail' | 'success';
-  ts: string;
-}
-⋮----
-/**
- *
- * * Broker | Subaccounts
- *
- */
-⋮----
-export interface BrokerSubaccountInfoV2 {
-  uid: string;
-  asset: string;
-  firstTimeDeposit: string;
-  firstTimeTrade: string;
-  registerTime: string;
-}
-⋮----
-/**
- *
- * * Broker | Commissions
- *
- */
-⋮----
-export interface BrokerCommissionV2 {
-  uid: string;
-  coin: string;
-  symbol: string;
-  dealtAmount: string;
-  totalFee: string;
-  deductedFee: string;
-  paidFee: string;
-  markUpFee: string;
-  totalCommission: string;
-}
-⋮----
-/**
- *
- * * Broker | Trade Volume
- *
- */
-⋮----
-export interface BrokerTradeVolumeV2 {
-  uid: string;
-  volume: string;
-  spotVolume: string;
-  futureVolume: string;
-}
-⋮----
-/**
- *
- * * Broker | Total Commission
- *
- */
-⋮----
-export interface BrokerTotalCommissionV2 {
-  date: string;
-  totalTradingVolume: string;
-  totalActiveTraders: string;
-  totalCommission: string;
-  spot: {
-    spotTradingVolume: string;
-    spotTradingFee: string;
-    spotPureTradingFee: string;
-    spotCommission: string;
-  };
-  futures: {
-    futuresTradingVolume: string;
-    futuresTradingFee: string;
-    futuresPureTradingFee: string;
-    futuresCommission: string;
-  };
-}
-⋮----
-/**
- *
- * * Broker | Order Commission
- *
- */
-⋮----
-export interface BrokerOrderCommissionItemV2 {
-  fillId: string;
-  orderId: string;
-  ts: string;
-  clientOid: string;
-  bizType: 'spot' | 'futures';
-  subBizType:
-    | 'spot_trade'
-    | 'spot_margin'
-    | 'usdt_futures'
-    | 'coin_futures'
-    | 'usdc_futures';
-  symbol: string;
-  volume: string;
-  fee: string;
-  pureFee: string;
-  rebateAmount: string;
-}
-⋮----
-export interface BrokerOrderCommissionV2 {
-  commissionlist: BrokerOrderCommissionItemV2[];
-  endId: string;
-}
-⋮----
-/**
- *
- * * Broker | Rebate Info
- *
- */
-⋮----
-export interface BrokerRebateInfoV2 {
-  affiliationType: 'affiliate' | 'official';
-  userLevel: string;
-  clientSpotRebateRatio: string;
-  clientFuturesRebateRatio: string;
-}
-⋮----
-/**
- *
- * * Broker | Agent (affiliate) customer APIs
- *
- */
-⋮----
-export interface AgentCustomerCommissionItemV2 {
-  uid: string;
-  date: string;
-  coin: string;
-  symbol: string;
-  productType:
-    | 'SPOT'
-    | 'MARGIN'
-    | 'USDT-FUTURES'
-    | 'COIN-FUTURES'
-    | 'USDC-FUTURES'
-    | string;
-  dealAmount: string;
-  fee: string;
-  feeDeduction: string;
-  activityBonusDeduct: string;
-  spotCouponDeduct: string;
-  futuresCouponDeduct: string;
-  spotFeeDiscountDeduct: string;
-  negativeMakerFeeDeduct: string;
-  feePaid: string;
-  rebateAmount: string;
-  userTotalRebateAmount: string;
-  dayTotalRebateAmount: string;
-  totalRebateAmount: string;
-}
-⋮----
-export interface AgentCustomerCommissionsV2 {
-  endId: string;
-  commissionList: AgentCustomerCommissionItemV2[];
-}
-⋮----
-export interface AgentSubCustomerItemV2 {
-  uid: string;
-  registerTime: string;
-}
-⋮----
-export interface AgentSubCustomerListV2 {
-  list: AgentSubCustomerItemV2[];
-  minId: string;
-}
-⋮----
-export interface AgentCustomerTradeVolumeItemV2 {
-  uid: string;
-  /** API field name (Bitget spelling). */
-  volumn: string;
-  spotVolume: string;
-  futuresVolume: string;
-  time: string;
-}
-⋮----
-/** API field name (Bitget spelling). */
-⋮----
-export interface AgentCustomerListItemV2 {
-  uid: string;
-  registerTime: string;
-}
-⋮----
-export interface AgentCustomerKycItemV2 {
-  uid: string;
-  kycResult: 'passed' | 'not_passed' | string;
-}
-⋮----
-export interface AgentCustomerKycResultV2 {
-  userList: AgentCustomerKycItemV2[];
-  endId: string;
-}
-⋮----
-export interface AgentCustomerDepositItemV2 {
-  orderId: string;
-  uid: string;
-  depositTime: string;
-  depositCoin: string;
-  depositAmount: string;
-}
-⋮----
-export interface AgentCustomerAssetItemV2 {
-  balance: string;
-  uid: string;
-  uTime: string;
-  remark: string;
-}
-⋮----
-export interface AgentCommissionDetailItemV2 {
-  uid: string;
-  bizType: 'spot' | 'futures' | string;
-  subBizType: string;
-  symbol: string;
-  coin: string;
-  fee: string;
-  volume: string;
-  activityBonusDeduct: string;
-  spotCouponDeduct: string;
-  futuresCouponDeduct: string;
-  spotFeeDiscountDeduct: string;
-  negativeMakerFeeDeduct: string;
-  feePaid: string;
-  directCommission: string;
-  subCommission: string;
-  partnerCommission: string;
-  partnerActualCommission: string;
-  traderType: string;
-  apiType: string;
-  status: 'settled' | 'unsettled' | 'notIssued' | string;
-  startCalculationTime: string;
-  endCalculationTime: string;
-}
-⋮----
-export interface AgentCommissionDetailV2 {
-  endId: string;
-  commissionList: AgentCommissionDetailItemV2[];
-}
-⋮----
-export interface SubAffiliateRebateRateV2 {
-  rebateType: string;
-  rebateRate: string;
-}
-⋮----
-export interface SubAffiliateInfoItemV2 {
-  uid: string;
-  uplineName: string;
-  rebateRateList: SubAffiliateRebateRateV2[];
-  verificationStatus: string;
-  directReferrals: string;
-  subAffiliates: string;
-  subAffiliateDirectReferrals: string;
-  volume: string;
-  deposit: string;
-  transactionFee: string;
-  rebate: string;
-}
-⋮----
-export interface SubAffiliateInfoV2 {
-  list: SubAffiliateInfoItemV2[];
-  endId: string;
 }
 
 ================
@@ -8899,445 +9871,6 @@ export interface FuturesIsolatedSymbolV2 {
 }
 
 ================
-File: src/types/response/v2/spot.ts
-================
-/**
- *
- * * Spot | Market
- *
- */
-⋮----
-export interface SpotCoinChainV2 {
-  chain: string;
-  needTag: boolean;
-  withdrawable: boolean;
-  rechargeable: boolean;
-  withdrawFee: string;
-  extraWithdrawFee: string;
-  depositConfirm: string;
-  withdrawConfirm: string;
-  minDepositAmount: string;
-  minWithdrawAmount: string;
-  browserUrl: string;
-  contractAddress: string;
-  withdrawStep: string;
-  withdrawMinScale: string;
-  congestion: string;
-}
-⋮----
-export interface SpotCoinInfoV2 {
-  coinId: string;
-  coin: string;
-  transfer: boolean;
-  chains: SpotCoinChainV2[];
-}
-⋮----
-export interface SpotSymbolInfoV2 {
-  symbol: string;
-  baseCoin: string;
-  quoteCoin: string;
-  minTradeAmount: string;
-  maxTradeAmount: string;
-  takerFeeRate: string;
-  makerFeeRate: string;
-  pricePrecision: string;
-  quantityPrecision: string;
-  quotePrecision: string;
-  minTradeUSDT: string;
-  status: string;
-  buyLimitPriceRatio: string;
-  sellLimitPriceRatio: string;
-  orderQuantity: string;
-  areaSymbol: string;
-  maxLimitOrderValue?: string;
-  maxMarketOrderValue?: string;
-}
-⋮----
-export interface SpotVipFeeRateV2 {
-  level: number;
-  dealAmount: string;
-  assetAmount: string;
-  takerFeeRate: string;
-  makerFeeRate: string;
-  btcWithdrawAmount: string;
-  usdtWithdrawAmount: string;
-}
-⋮----
-export interface SpotTickerV2 {
-  symbol: string;
-  high24h: string;
-  open: string;
-  low24h: string;
-  lastPr: string;
-  quoteVolume: string;
-  baseVolume: string;
-  usdtVolume: string;
-  bidPr: string;
-  askPr: string;
-  bidSz: string;
-  askSz: string;
-  openUtc: string;
-  ts: string;
-  changeUtc24h: string;
-  change24h: string;
-}
-⋮----
-export interface SpotCallAuctionV2 {
-  stage: string;
-  stageEndTime: string;
-  estOpeningPrice: string | null;
-  matchedVolume: string | null;
-  auctionEndTime: string;
-}
-⋮----
-export interface SpotMergeDepthV2 {
-  asks: [string, string][];
-  bids: [string, string][];
-  ts: string;
-  scale: string;
-  precision: string;
-  isMaxPrecision: string;
-}
-⋮----
-export interface SpotOrderBookDepthV2 {
-  asks: [string, string][];
-  bids: [string, string][];
-  ts: string;
-}
-⋮----
-export type SpotCandlestickV2 = [
-  string, // timestamp
-  string, // open
-  string, // high
-  string, // low
-  string, // close
-  string, // baseVolume
-  string, // usdtVolume
-  string, // quoteVolume
-];
-⋮----
-string, // timestamp
-string, // open
-string, // high
-string, // low
-string, // close
-string, // baseVolume
-string, // usdtVolume
-string, // quoteVolume
-⋮----
-export interface SpotTradeV2 {
-  symbol: string;
-  tradeId: string;
-  side: string;
-  price: string;
-  size: string;
-  ts: string;
-}
-⋮----
-/**
- *
- * * Spot | Trade
- *
- */
-⋮----
-export interface CancelAndSubmitSpotOrderResponseV2 {
-  orderId: string;
-  clientOid: string | null;
-  success: string;
-  msg: string | null;
-}
-⋮----
-export interface SubmitSpotBatchOrdersResponseV2 {
-  successList: {
-    orderId: string;
-    clientOid: string;
-  }[];
-  failureList: {
-    orderId: string;
-    clientOid: string;
-    errorMsg: string;
-    errorCode?: string;
-  }[];
-}
-⋮----
-export interface SpotOrderInfoV2 {
-  userId: string;
-  symbol: string;
-  orderId: string;
-  clientOid: string;
-  price: string;
-  size: string;
-  orderType: string;
-  side: string;
-  status: string;
-  priceAvg: string;
-  baseVolume: string;
-  quoteVolume: string;
-  enterPointSource: string;
-  feeDetail: {
-    BGB?: {
-      deduction: boolean;
-      feeCoinCode: string;
-      totalDeductionFee: string;
-      totalFee: string;
-    };
-    newFees?: {
-      c: number;
-      d: number;
-      deduction: boolean;
-      r: string;
-      t: string;
-      totalDeductionFee: number;
-    };
-  };
-  orderSource: string;
-  cancelReason: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-export interface SpotOpenOrderV2 {
-  userId: string;
-  symbol: string;
-  orderId: string;
-  clientOid: string;
-  priceAvg: string;
-  size: string;
-  orderType: string;
-  side: string;
-  status: string;
-  basePrice: string;
-  baseVolume: string;
-  quoteVolume: string;
-  enterPointSource: string;
-  orderSource?: string;
-  presetTakeProfitPrice: string;
-  executeTakeProfitPrice: string;
-  presetStopLossPrice: string;
-  executeStopLossPrice: string;
-  cTime: string;
-  uTime?: string;
-  tpslType: string;
-  triggerPrice: string | null;
-}
-⋮----
-export interface SpotFillV2 {
-  userId: string;
-  symbol: string;
-  orderId: string;
-  tradeId: string;
-  orderType: string;
-  side: string;
-  priceAvg: string;
-  size: string;
-  amount: string;
-  feeDetail: {
-    deduction: string;
-    feeCoin: string;
-    totalDeductionFee: string;
-    totalFee: string;
-  };
-  tradeScope: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-/**
- *
- * * Spot | Trigger Orders
- *
- */
-⋮----
-export interface SpotCurrentPlanOrderV2 {
-  orderId: string;
-  clientOid: string;
-  symbol: string;
-  size: string;
-  executePrice: string;
-  triggerPrice: string;
-  status: string;
-  orderType: string;
-  side: string;
-  planType: string;
-  triggerType: string;
-  enterPointSource: string;
-  uTime: string;
-  cTime: string;
-}
-⋮----
-export interface SpotHistoryPlanOrderV2 {
-  orderId: string;
-  clientOid: string;
-  symbol: string;
-  size: string;
-  executePrice: string;
-  triggerPrice: string;
-  status: string;
-  orderType: string;
-  side: string;
-  planType: string;
-  triggerType: string;
-  enterPointSource: string;
-  uTime: string;
-  cTime: string;
-}
-⋮----
-export interface SpotPlanSubOrderV2 {
-  orderId: string;
-  price: string;
-  type: string;
-  status: string;
-}
-⋮----
-export interface SpotCancelPlanOrdersV2 {
-  successList: {
-    orderId: string;
-    clientOid: string;
-  }[];
-  failureList: {
-    orderId: string;
-    clientOid: string;
-    errorMsg: string;
-  }[];
-}
-⋮----
-/**
- *
- * * Spot | Account
- *
- */
-⋮----
-export interface SpotAccountInfoV2 {
-  userId: string;
-  inviterId: string;
-  ips: string;
-  authorities: string[];
-  parentId: number;
-  traderType: string;
-  channelCode: string;
-  channel: string;
-  regisTime: string;
-}
-⋮----
-export interface SpotAccountAssetV2 {
-  coin: string;
-  available: string;
-  frozen: string;
-  locked: string;
-  limitAvailable: string;
-  uTime: string;
-}
-⋮----
-export interface SpotSubAccountAssetV2 {
-  coin: string;
-  available: string;
-  limitAvailable: string;
-  frozen: string;
-  locked: string;
-  uTime: string;
-}
-export interface SpotSubAccountAssetsV2 {
-  userId: number;
-  assetsList: SpotSubAccountAssetV2[];
-}
-⋮----
-export interface SpotAccountBillV2 {
-  cTime: string;
-  coin: string;
-  groupType: string;
-  businessType: string;
-  size: string;
-  balance: string;
-  fees: string;
-  billId: string;
-}
-⋮----
-export interface SpotMainSubTransferRecordV2 {
-  coin: string;
-  status: string;
-  toType: string;
-  fromType: string;
-  size: string;
-  ts: string;
-  clientOid: string;
-  transferId: string;
-  fromUserId: string;
-  toUserId: string;
-}
-⋮----
-export interface SpotTransferRecordV2 {
-  coin: string;
-  status: string;
-  toType: string;
-  toSymbol: string;
-  fromType: string;
-  fromSymbol: string;
-  size: string;
-  ts: string;
-  clientOid: string;
-  transferId: string;
-}
-⋮----
-export interface SpotDepositAddressV2 {
-  address: string;
-  chain: string;
-  coin: string;
-  tag: string;
-  url: string;
-}
-⋮----
-export interface SpotSubAccountDepositRecordV2 {
-  orderId: string;
-  tradeId: string;
-  coin: string;
-  size: string;
-  status: string;
-  toAddress: string;
-  dest: string;
-  chain: string;
-  fromAddress: string;
-  clientOid?: string;
-  confirm?: string;
-  tag?: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-export interface SpotWithdrawalRecordV2 {
-  orderId: string;
-  tradeId: string;
-  coin: string;
-  dest: string;
-  clientOid: string;
-  type: string;
-  tag: string;
-  size: string;
-  fee: string;
-  status: string;
-  toAddress: string;
-  fromAddress: string;
-  confirm: string;
-  chain: string;
-  cTime: string;
-  uTime: string;
-}
-⋮----
-export interface SpotDepositRecordV2 {
-  orderId: string;
-  tradeId: string;
-  coin: string;
-  type: string;
-  size: string;
-  status: string;
-  toAddress: string;
-  dest: string;
-  chain: string;
-  fromAddress: string;
-  cTime: string;
-  uTime: string;
-}
-
-================
 File: src/types/response/v3/broker.ts
 ================
 export interface CreateBrokerSubAccountResponseV3 {
@@ -9881,539 +10414,6 @@ export interface StockPlusTransferRecordsV3 {
 File: .nvmrc
 ================
 v24.22.3
-
-================
-File: src/types/request/v2/broker.ts
-================
-/**
- *
- * * Broker | Subaccount
- *
- */
-⋮----
-export interface GetSubAccountsRequestV2 {
-  limit?: string;
-  idLessThan?: string;
-  status?: 'normal' | 'freeze' | 'del';
-  startTime?: string;
-  endTime?: string;
-}
-⋮----
-export type SubAccountPermissionV2 =
-  | 'withdraw'
-  | 'transfer'
-  | 'spot_trade'
-  | 'contract_trade'
-  | 'read'
-  | 'deposit'
-  | 'margin_trade';
-⋮----
-export type SubAccountLanguageV2 =
-  | 'en_US'
-  | 'zh_CN'
-  | 'ja_JP'
-  | 'vi_VN'
-  | 'zh_TW'
-  | 'ru_RU'
-  | 'es_ES'
-  | 'tr_TR'
-  | 'fr_FR'
-  | 'de_DE'
-  | 'pt_PT'
-  | 'th_TH';
-⋮----
-export type SubAccountStatusV2 = 'normal' | 'freeze';
-⋮----
-export interface ModifySubRequestV2 {
-  subUid: string;
-  permList: SubAccountPermissionV2[];
-  status: SubAccountStatusV2;
-  language?: SubAccountLanguageV2;
-}
-⋮----
-export interface SubWithdrawalRequestV2 {
-  subUid: string;
-  coin: string;
-  dest: 'on_chain' | 'internal_transfer';
-  chain?: string;
-  address: string;
-  amount: string;
-  tag?: string;
-  clientOid?: string;
-}
-⋮----
-export interface SubDepositRecordsRequestV2 {
-  orderId?: string;
-  userId?: string;
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  idLessThan?: string;
-}
-⋮----
-export interface SubWithdrawalRecordsRequestV2 {
-  orderId?: string;
-  userId?: string;
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  idLessThan?: string;
-}
-⋮----
-/**
- *
- * * Broker | Subaccount
- *
- */
-⋮----
-export interface CreateSubAccountApiKeyRequestV2 {
-  subUid: string;
-  passphrase: string;
-  label?: string;
-  ipList: string[];
-  permType: string;
-  permList: string[];
-}
-⋮----
-export interface ModifySubAccountApiKeyRequestV2 {
-  subUid: string;
-  apiKey: string;
-  label?: string;
-  passphrase: string;
-  ipList?: string[];
-  permType?: string;
-  permList: string[];
-}
-⋮----
-export interface DeleteSubAccountApiKeyRequestV2 {
-  subUid: string;
-  apiKey: string;
-}
-⋮----
-/**
- *
- * * Broker | All Sub-accounts Deposit and Withdrawal Records
- *
- */
-⋮----
-export interface GetAllSubDepositWithdrawalRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  idLessThan?: string;
-  type?: 'all' | 'deposit' | 'withdrawal';
-}
-⋮----
-/**
- *
- * * Broker | Subaccounts
- *
- */
-⋮----
-export interface GetBrokerSubaccountsRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  pageSize?: string;
-  pageNo?: string;
-}
-⋮----
-/**
- *
- * * Broker | Commissions
- *
- */
-⋮----
-export interface GetBrokerCommissionsRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  pageSize?: string;
-  pageNo?: string;
-  bizType?: 'spot' | 'futures';
-  subBizType?:
-    | 'spot_trade'
-    | 'spot_margin'
-    | 'usdt_futures'
-    | 'usdc_futures'
-    | 'coin_futures';
-}
-⋮----
-/**
- *
- * * Broker | Trade Volume
- *
- */
-⋮----
-export interface GetBrokerTradeVolumeRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  pageSize?: string;
-  pageNo?: string;
-}
-⋮----
-/**
- *
- * * Broker | Total Commission
- *
- */
-⋮----
-export interface GetBrokerTotalCommissionRequestV2 {
-  startTime?: string;
-  endTime?: string;
-}
-⋮----
-/**
- *
- * * Broker | Order Commission
- *
- */
-⋮----
-export interface GetBrokerOrderCommissionRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  uid?: string;
-  orderId?: string;
-  idLessThan?: string;
-}
-⋮----
-/**
- *
- * * Broker | Rebate Info
- *
- */
-⋮----
-export interface GetBrokerRebateInfoRequestV2 {
-  uid: string;
-}
-⋮----
-/**
- *
- * * Broker | Agent (affiliate) customer APIs
- *
- */
-⋮----
-export interface GetAgentCustomerCommissionsRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  idLessThan?: string;
-  limit?: string;
-  uid?: string;
-  coin?: string;
-  symbol?: string;
-  showSub?: 'yes' | 'no';
-}
-⋮----
-export interface GetAgentSubCustomerListRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  idLessThan?: string;
-  limit?: string;
-  uid?: string;
-  showSub?: 'yes' | 'no';
-}
-⋮----
-export interface AgentCustomerTradeVolumeRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  pageNo?: string;
-  pageSize?: string;
-  uid?: string;
-  showSub?: 'yes' | 'no';
-}
-⋮----
-export interface AgentCustomerListRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  pageNo?: string;
-  pageSize?: string;
-  uid?: string;
-  referralCode?: string;
-  showSub?: 'yes' | 'no';
-}
-⋮----
-export interface GetAgentCustomerKycResultRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  idLessThan?: string;
-  limit?: string;
-  uid?: string;
-  showSub?: 'yes' | 'no';
-}
-⋮----
-export interface AgentCustomerDepositRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  pageNo?: string;
-  pageSize?: string;
-  uid?: string;
-  showSub?: 'yes' | 'no';
-}
-⋮----
-export interface AgentCustomerAssetRequestV2 {
-  pageNo?: string;
-  pageSize?: string;
-  uid?: string;
-  showSub?: 'yes' | 'no';
-}
-⋮----
-export interface GetAgentCommissionDetailRequestV2 {
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  idLessThan?: string;
-}
-⋮----
-export interface GetSubAffiliateInfoRequestV2 {
-  uid?: string;
-  startTime?: string;
-  endTime?: string;
-  idLessThan?: string;
-  limit?: string;
-  includeDownLine?: 'yes' | 'no';
-}
-
-================
-File: src/types/request/v3/earn.ts
-================
-/**
- *
- *
- * Earn | On-Chain Elite (UTA)
- *
- *
- */
-⋮----
-export interface GetEarnEliteRecordsRequestV3 {
-  type: 'subscribe' | 'redeem' | 'interest';
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  cursor?: string;
-}
-⋮----
-export interface GetEarnEliteSubscribeInfoRequestV3 {
-  productId: string;
-}
-⋮----
-export interface EarnEliteSubscribeRequestV3 {
-  productSubId: string;
-  amount: string;
-  coin?: string;
-  paymentAccount?: 'spot' | 'unified';
-}
-⋮----
-export interface GetEarnEliteSubscribeResultRequestV3 {
-  orderId: string;
-}
-⋮----
-export interface GetEarnEliteRedeemInfoRequestV3 {
-  productId: string;
-}
-⋮----
-export interface RedeemEarnEliteRequestV3 {
-  productId: string;
-  productSubId: string;
-  redeemType: 'fast' | 'standard';
-  amount: string;
-  receiveAccount: 'spot' | 'unified';
-  advancedSettle?: 'yes' | 'no';
-  coin?: string;
-}
-⋮----
-/**
- *
- *
- * Earn | Cash+ (UTA)
- * Master and sub-accounts can call these.
- *
- *
- */
-⋮----
-export type EarnCashPlusRecordTypeV3 =
-  | 'subscribe'
-  | 'redeem'
-  | 'compound_interest'
-  | 'liquidation_redeem';
-⋮----
-export interface EarnCashPlusSubscribeRequestV3 {
-  /** From subscribe-info */
-  productSubId: string;
-  /** Subscription amount, in the subscription coin */
-  amount: string;
-  /**
-   * Debit account. funding (default), uta, or otc.
-   * Comma-separated when more than one, e.g. funding,uta.
-   */
-  accountType?: string;
-  /** Prevents a duplicate submit of the same subscription */
-  idempotentNo?: string;
-}
-⋮----
-/** From subscribe-info */
-⋮----
-/** Subscription amount, in the subscription coin */
-⋮----
-/**
-   * Debit account. funding (default), uta, or otc.
-   * Comma-separated when more than one, e.g. funding,uta.
-   */
-⋮----
-/** Prevents a duplicate submit of the same subscription */
-⋮----
-export interface GetEarnCashPlusSubscribeResultRequestV3 {
-  orderId: string;
-}
-⋮----
-export interface EarnCashPlusRedeemRequestV3 {
-  productSubId: string;
-  /** Amount of Cash+ to redeem */
-  amount: string;
-  /** Credit account. funding (default) or uta */
-  accountType?: 'funding' | 'uta';
-}
-⋮----
-/** Amount of Cash+ to redeem */
-⋮----
-/** Credit account. funding (default) or uta */
-⋮----
-export interface GetEarnCashPlusRedeemResultRequestV3 {
-  orderId: string;
-}
-⋮----
-export interface GetEarnCashPlusHistoryOrdersRequestV3 {
-  startTime?: string;
-  endTime?: string;
-  recordType?: EarnCashPlusRecordTypeV3;
-  /** Default 20, max 100 */
-  limit?: string;
-  /** Pass nextCursor from the previous page. Omit on the first page */
-  cursor?: string;
-}
-⋮----
-/** Default 20, max 100 */
-⋮----
-/** Pass nextCursor from the previous page. Omit on the first page */
-⋮----
-/**
- *
- *
- * Earn | Savings (UTA)
- *
- *
- */
-⋮----
-export interface GetEarnSavingsProductsRequestV3 {
-  coin?: string;
-  filter?: 'available' | 'held' | 'available_and_held' | 'all';
-}
-⋮----
-export interface GetEarnSavingsAssetsRequestV3 {
-  periodType: 'flexible' | 'fixed';
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  /** Pass endId from the previous response. Omit on the first page. */
-  cursor?: string;
-}
-⋮----
-/** Pass endId from the previous response. Omit on the first page. */
-⋮----
-export interface GetEarnSavingsRecordsRequestV3 {
-  coin?: string;
-  periodType: 'flexible' | 'fixed';
-  orderType?: 'subscribe' | 'redeem' | 'pay_interest' | 'deduction';
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  /** Pass endId from the previous response. Omit on the first page. */
-  cursor?: string;
-}
-⋮----
-/** Pass endId from the previous response. Omit on the first page. */
-⋮----
-export interface GetEarnSavingsSubscriptionRequestV3 {
-  productId: string;
-  periodType: 'flexible' | 'fixed';
-}
-⋮----
-export interface SubscribeSavingsRequestV3 {
-  productId: string;
-  periodType: 'flexible' | 'fixed';
-  amount: string;
-}
-⋮----
-export interface GetEarnSavingsSubscriptionResultRequestV3 {
-  orderId: string;
-  periodType: 'flexible' | 'fixed';
-}
-⋮----
-export interface RedeemSavingsRequestV3 {
-  productId: string;
-  /** Assets order ID returned by getEarnSavingsAssets */
-  orderId?: string;
-  periodType: 'flexible' | 'fixed';
-  amount: string;
-}
-⋮----
-/** Assets order ID returned by getEarnSavingsAssets */
-⋮----
-export interface GetEarnSavingsRedemptionResultRequestV3 {
-  orderId: string;
-  periodType: 'flexible' | 'fixed';
-}
-⋮----
-/**
- *
- *
- * Earn | SharkFin (UTA)
- *
- *
- */
-⋮----
-export interface GetSharkfinProductsRequestV3 {
-  coin: string;
-  limit?: string;
-  /** Pass endId from the previous response. Omit on the first page. */
-  cursor?: string;
-}
-⋮----
-/** Pass endId from the previous response. Omit on the first page. */
-⋮----
-export interface GetSharkfinAssetsRequestV3 {
-  status: 'subscribed' | 'settled';
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  /** Pass endId from the previous response. Omit on the first page. */
-  cursor?: string;
-}
-⋮----
-/** Pass endId from the previous response. Omit on the first page. */
-⋮----
-export interface GetSharkfinRecordsRequestV3 {
-  coin?: string;
-  type: 'subscription' | 'redemption' | 'interest';
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  /** Pass endId from the previous response. Omit on the first page. */
-  cursor?: string;
-}
-⋮----
-/** Pass endId from the previous response. Omit on the first page. */
-⋮----
-export interface GetSharkfinSubscriptionRequestV3 {
-  productId: string;
-}
-⋮----
-export interface SubscribeSharkfinRequestV3 {
-  productId: string;
-  amount: string;
-}
-⋮----
-export interface GetSharkfinSubscriptionResultRequestV3 {
-  orderId: string;
-}
 
 ================
 File: src/types/response/v3/cfd.ts
@@ -12220,259 +12220,6 @@ export interface GetCopyFuturesTpSlOrderHistoryRequestV3 {
 }
 
 ================
-File: src/websocket-client-v3.ts
-================
-import {
-  WsAPIOperationResponseMap,
-  WSAPIRequestBitgetV3,
-  WSAPIRequestFlags,
-  WsAPITopicRequestParamMap,
-  WsAPIWsKeyTopicMap,
-  WSOperation,
-  WSOperationLoginParams,
-  WsRequestOperationBitget,
-} from './types/websockets/ws-api.js';
-import { MessageEventLike } from './types/websockets/ws-events.js';
-import {
-  BitgetInstTypeV3,
-  WsKey,
-  WsTopicV3,
-} from './types/websockets/ws-general.js';
-import {
-  BaseWebsocketClient,
-  EmittableEvent,
-  MidflightWsRequestEvent,
-} from './util/BaseWSClient.js';
-import { CHANNEL_API_CODE, isWsPong } from './util/requestUtils.js';
-import { isWSAPIResponse } from './util/type-guards.js';
-import { SignAlgorithm, signMessage } from './util/webCryptoAPI.js';
-import {
-  getMaxTopicsPerSubscribeEvent,
-  getNormalisedTopicRequests,
-  getPromiseRefForWSAPIRequest,
-  getWsUrl,
-  WS_AUTH_ON_CONNECT_KEYS,
-  WS_KEY_MAP,
-  WS_LOGGER_CATEGORY,
-  WsTopicRequest,
-} from './util/websocket-util.js';
-import { WSConnectedResult } from './util/WsStore.types.js';
-⋮----
-/**
- * WebSocket client dedicated to the unified account (V3) WebSockets.
- *
- * Your Bitget account needs to be upgraded to unified account mode, to use the account-level WebSocket topics.
- */
-export class WebsocketClientV3 extends BaseWebsocketClient<
-⋮----
-WsRequestOperationBitget<object> // subscribe requests have an "args" parameter with an object within
-⋮----
-/**
-   * Request connection of all dependent (public & private) websockets, instead of waiting for automatic connection by library
-   */
-public connectAll(): Promise<WSConnectedResult | undefined>[]
-⋮----
-/**
-   * Ensures the WS API connection is active and ready.
-   *
-   * You do not need to call this, but if you call this before making any WS API requests,
-   * it can accelerate the first request (by preparing the connection in advance).
-   */
-public connectWSAPI(): Promise<unknown>
-⋮----
-/** This call automatically ensures the connection is active AND authenticated before resolving */
-⋮----
-/**
-   * Request subscription to one or more topics. Pass topics as either an array of strings,
-   * or array of objects (if the topic has parameters).
-   *
-   * Objects should be formatted as {topic: string, params: object, category: CategoryV5}.
-   *
-   * - Subscriptions are automatically routed to the correct websocket connection.
-   * - Authentication/connection is automatic.
-   * - Resubscribe after network issues is automatic.
-   *
-   * Call `unsubscribe(topics)` to remove topics
-   */
-public subscribe<TWSPayload extends { instType?: BitgetInstTypeV3 }>(
-    requests:
-      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
-      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
-    wsKey: WsKey,
-  ): Promise<unknown>
-⋮----
-/**
-   * Unsubscribe from one or more topics. Similar to subscribe() but in reverse.
-   *
-   * - Requests are automatically routed to the correct websocket connection.
-   * - These topics will be removed from the topic cache, so they won't be subscribed to again.
-   */
-public unsubscribe<TWSPayload extends { instType?: BitgetInstTypeV3 }>(
-    requests:
-      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
-      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
-    wsKey: WsKey,
-  )
-⋮----
-/**
-   *
-   *
-   * Internal methods required to integrate with the BaseWSClient
-   *
-   *
-   */
-⋮----
-protected sendPingEvent(wsKey: WsKey): void
-⋮----
-protected sendPongEvent(wsKey: WsKey): void
-⋮----
-protected isWsPing(data: any): boolean
-⋮----
-protected isWsPong(data: any): boolean
-⋮----
-protected isPrivateTopicRequest(
-    _request: WsTopicRequest<string>,
-    wsKey: WsKey,
-  ): boolean
-⋮----
-protected getPrivateWSKeys(): WsKey[]
-⋮----
-protected isAuthOnConnectWsKey(wsKey: WsKey): boolean
-⋮----
-protected async getWsUrl(wsKey: WsKey): Promise<string>
-⋮----
-protected getMaxTopicsPerSubscribeEvent(wsKey: WsKey): number | null
-⋮----
-/**
-   * @returns one or more correctly structured request events for performing a operations over WS. This can vary per exchange spec.
-   */
-protected async getWsRequestEvents(
-    operation: WSOperation,
-    requests: WsTopicRequest<string, object>[],
-  ): Promise<MidflightWsRequestEvent<WsRequestOperationBitget<object>>[]>
-⋮----
-// Previously used to track topics in a request. Keeping this for subscribe/unsubscribe requests, no need for incremental values
-⋮----
-/**
-      {
-        "op":"subscribe",
-        "args":[
-            {
-                "instType":"spot",
-                "topic":"ticker",
-                "symbol":"BTCUSDT"
-            },
-            {
-                "instType":"spot",
-                "topic":"candle5m",
-                "symbol":"BTCUSDT"
-            }
-        ]
-      }
-    */
-⋮----
-// const request = {
-//   topic: 'ticker',
-//   payload: { instType: 'spot', symbol: 'BTCUSDT' },
-// };
-// becomes:
-// const request = {
-//   topic: 'ticker',
-//   instType: 'spot',
-//   symbol: 'BTCUSDT',
-// };
-⋮----
-private async getWsAuthSignature(
-    wsKey: WsKey,
-  ): Promise<{ expiresAt: number; signature: string }>
-⋮----
-private async signMessage(
-    paramsStr: string,
-    secret: string,
-    method: 'hex' | 'base64',
-    algorithm: SignAlgorithm,
-  ): Promise<string>
-⋮----
-protected async getWsAuthRequestEvent(
-    wsKey: WsKey,
-  ): Promise<WsRequestOperationBitget<WSOperationLoginParams>>
-⋮----
-/**
-   * Abstraction called to sort ws events into emittable event types (response to a request, data update, etc)
-   */
-protected resolveEmittableEvents(
-    wsKey: WsKey,
-    event: MessageEventLike,
-  ): EmittableEvent[]
-⋮----
-/**
-       * WS API response handling
-       */
-⋮----
-// const eg1 = {
-//   event: 'error',
-//   id: '1',
-//   code: '43012',
-//   msg: 'Insufficient balance',
-// };
-⋮----
-// WS API Success
-⋮----
-/**
-       * V3 event handling for consumers - behaves the same as V2
-       */
-⋮----
-// v2 authentication event
-⋮----
-// messageType: typeof msg,
-// messageString: JSON.stringify(msg),
-⋮----
-// Service upgrade (30033): Bitget sends this ~60s before disconnect. Log and let automatic reconnect handle when connection drops.
-⋮----
-// messageType: typeof msg,
-// messageString: JSON.stringify(msg),
-⋮----
-// fallback emit anyway
-⋮----
-/**
-   * V3/UTA supports order placement via WebSockets. This is the WS API:
-   * https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel
-   *
-   * @returns a promise that resolves/rejects when a matching response arrives
-   */
-async sendWSAPIRequest<
-    TWSKey extends keyof WsAPIWsKeyTopicMap,
-    TWSOperation extends WsAPIWsKeyTopicMap[TWSKey],
-    TWSParams extends WsAPITopicRequestParamMap[TWSOperation],
-    TWSAPIResponse extends
-      WsAPIOperationResponseMap[TWSOperation] = WsAPIOperationResponseMap[TWSOperation],
-  >(
-    wsKey: WsKey,
-    operation: TWSOperation,
-    category: BitgetInstTypeV3,
-    params: TWSParams & { signRequest?: boolean },
-    requestFlags?: WSAPIRequestFlags,
-  ): Promise<TWSAPIResponse>
-⋮----
-// this.logger.trace('sendWSAPIRequest(): assertIsAuthenticated(${wsKey})...');
-⋮----
-// this.logger.trace('sendWSAPIRequest(): assertIsAuthenticated(${wsKey}) ok');
-⋮----
-// Ensure "args" is always wrapped as array
-⋮----
-// Store deferred promise, resolved within the "resolveEmittableEvents" method while parsing incoming events
-⋮----
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-⋮----
-// Enrich returned promise with request context for easier debugging
-⋮----
-// throw e;
-⋮----
-// Send event
-⋮----
-// Return deferred promise, so caller can await this call
-
-================
 File: src/types/request/v3/public.ts
 ================
 export interface GetPublicFillsRequestV3 {
@@ -13584,710 +13331,9 @@ export interface EarnSharkfinSubscriptionResultV3 {
 }
 
 ================
-File: src/types/websockets/ws-events.ts
-================
-export interface MessageEventLike {
-  target: WebSocket;
-  type: 'message';
-  data: string;
-}
-⋮----
-export function isMessageEvent(msg: unknown): msg is MessageEventLike
-⋮----
-export interface WsBaseEvent<TAction = 'snapshot' | string, TData = unknown> {
-  action: TAction;
-  arg: unknown;
-  data: TData[];
-}
-⋮----
-export interface WsSnapshotChannelEvent extends WsBaseEvent<'snapshot'> {
-  arg: {
-    instType: string;
-    channel: string;
-    instId: string;
-  };
-}
-⋮----
-export interface WsSnapshotAccountEvent extends WsBaseEvent<'snapshot'> {
-  arg: {
-    instType: string;
-    channel: 'account';
-    instId: string;
-  };
-}
-⋮----
-export interface WsSnapshotPositionsEvent extends WsBaseEvent<'snapshot'> {
-  arg: {
-    instType: string;
-    channel: 'positions';
-    instId: string;
-  };
-}
-⋮----
-export interface WsAccountSnapshotDataUMCBL {
-  marginCoin: string;
-  locked: string;
-  available: string;
-  maxOpenPosAvailable: string;
-  maxTransferOut: string;
-  equity: string;
-  usdtEquity: string;
-}
-⋮----
-export interface WsAccountSnapshotUMCBL extends WsBaseEvent<'snapshot'> {
-  arg: {
-    instType: 'umcbl';
-    channel: 'account';
-    instId: string;
-  };
-  data: WsAccountSnapshotDataUMCBL[];
-}
-⋮----
-export interface WsPositionSnapshotDataUMCBL {
-  posId: string;
-  instId: string;
-  instName: string;
-  marginCoin: string;
-  margin: string;
-  marginMode: string;
-  holdSide: string;
-  holdMode: string;
-  total: string;
-  available: string;
-  locked: string;
-  averageOpenPrice: string;
-  leverage: number;
-  achievedProfits: string;
-  upl: string;
-  uplRate: string;
-  liqPx: string;
-  keepMarginRate: string;
-  marginRate: string;
-  cTime: string;
-  uTime: string;
-  markPrice: string;
-  /** Cash dividend, USDT (Classic V2 positions channel) */
-  cashDividend?: string;
-}
-⋮----
-/** Cash dividend, USDT (Classic V2 positions channel) */
-⋮----
-/** UTA reality-fills public trade row. All fills are from the taker's perspective */
-export interface WsRealityFillDataV3 {
-  symbol: string;
-  execId: string;
-  price: string;
-  size: string;
-  side: 'buy' | 'sell';
-  execVenue: 'internal_market' | 'lit_market';
-  ts: string;
-}
-⋮----
-/**
- * UTA reality-fills push. No historical snapshot is sent on subscription.
- * Requires API key authentication and BD whitelist access.
- * https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel
- */
-export interface WsRealityFillsEventV3
-  extends WsBaseEvent<'update', WsRealityFillDataV3> {
-  arg: {
-    instType: 'UTA';
-    topic: 'reality-fills';
-    symbol: string;
-  };
-  ts: string;
-}
-⋮----
-/** UTA fast-fill push data. Only the calling user's fills are returned */
-export interface WsFastFillDataV3 {
-  category:
-    | 'spot'
-    | 'margin'
-    | 'usdt-futures'
-    | 'coin-futures'
-    | 'usdc-futures';
-  orderId: string;
-  clientOid: string;
-  symbol: string;
-  execId: string;
-  side: 'buy' | 'sell';
-  holdSide: 'long' | 'short';
-  execPrice: string;
-  execQty: string;
-  tradeScope: 'taker' | 'maker';
-  /** Empty for fills outside Reality (rToken) trading */
-  execVenue: 'internal_market' | 'lit_market' | '';
-  execTime: string;
-  updatedTime: string;
-}
-⋮----
-/** Empty for fills outside Reality (rToken) trading */
-⋮----
-/**
- * UTA fast-fill push. data is a single object, not an array.
- * https://www.bitget.com/docs/uta/websocket/private/Fast-Fill-Channel
- */
-export interface WsFastFillEventV3 {
-  arg: {
-    instType: 'UTA';
-    topic: 'fast-fill';
-  };
-  action: 'update';
-  ts: number;
-  data: WsFastFillDataV3;
-}
-⋮----
-/** UTA reality-orderbook push (ts/seq/pseq removed July 2026). Every push is a full snapshot. */
-export interface WsRealityOrderBookDataV3 {
-  a: [string, string][];
-  b: [string, string][];
-}
-⋮----
-/**
- * UTA reality-orderbook-segmented push.
- * Each level is [price, onshoreQty, offshoreQty].
- * Every push is a full snapshot. Whitelist required.
- * Go-live 20 Oct 2026. Pairs that have not finished the matching-engine upgrade do not push.
- * A crossed book after the upgrade is expected.
- */
-export interface WsRealityOrderBookSegmentedDataV3 {
-  a: [string, string, string][];
-  b: [string, string, string][];
-}
-⋮----
-export interface WSPositionSnapshotUMCBL extends WsBaseEvent<'snapshot'> {
-  arg: {
-    instType: 'umcbl';
-    channel: 'positions';
-    instId: string;
-  };
-  data: WsPositionSnapshotDataUMCBL[];
-}
-⋮----
-/** Classic V2 depth channel push data. checksum removed May 2026 - use seq instead */
-export interface WsDepthBookDataV2 {
-  asks: [string, string][];
-  bids: [string, string][];
-  ts: string;
-  seq: string;
-  /** Futures books channel only - previous push serial number */
-  pseq?: string;
-}
-⋮----
-/** Futures books channel only - previous push serial number */
-⋮----
-/** UTA account channel coin row */
-export interface WsAccountCoinV3 {
-  coin: string;
-  balance: string;
-  /** Coin balance before borrowing-related amounts are deducted */
-  balanceOriginal?: string;
-  available: string;
-  locked: string;
-  equity: string;
-  usdValue: string;
-  borrow: string;
-  debts: string;
-  bonus?: string;
-  /** Platform collateral limit status */
-  collateralLimitStatus?:
-    | 'normal'
-    | 'user_warning'
-    | 'platform_warning'
-    | 'user_limited'
-    | 'platform_limited';
-}
-⋮----
-/** Coin balance before borrowing-related amounts are deducted */
-⋮----
-/** Platform collateral limit status */
-⋮----
-/** UTA account channel push. action is snapshot or update */
-export interface WsAccountDataV3 {
-  totalEquity: string;
-  effEquity: string;
-  mmr: string;
-  imr: string;
-  mgnRatio: string;
-  positionMgnRatio: string;
-  unrealisedPnL: string;
-  coin: WsAccountCoinV3[];
-}
-⋮----
-/**
- * UTA depth push.
- * books1 and books5: every message is a full snapshot.
- * books and books50: the first message is a snapshot, later messages are incremental updates.
- * Do not replace the local book with a books or books50 update.
- * pseq is set on books and books50.
- * rToken: books1 pushes at all times. books5, books50, and books push only outside US market hours.
- */
-export interface WsOrderBookDataV3 {
-  a: [string, string][];
-  b: [string, string][];
-  seq: string | number;
-  pseq?: string | number;
-  /** Present on the books topic */
-  maxDepth?: string;
-  ts: string;
-}
-⋮----
-/** Present on the books topic */
-
-================
 File: src/index.ts
 ================
 
-
-================
-File: src/types/request/v3/strategy.ts
-================
-export type StrategyOrderTypeV3 =
-  | 'tpsl'
-  | 'trigger'
-  | 'oco'
-  | 'trailing_stop'
-  | 'iceberg'
-  | 'twap';
-⋮----
-export type StrategyOrderStatusV3 =
-  | 'pending'
-  | 'success'
-  | 'failed'
-  | 'cancelled'
-  | 'submitting';
-⋮----
-export type StrategyTriggerByV3 = 'market' | 'mark';
-⋮----
-export type StrategyTriggerOrderTypeV3 = 'limit' | 'market';
-⋮----
-export interface StrategyOcoParamsV3 {
-  ocoLimitPrice?: string;
-  ocoTriggerPrice?: string;
-  ocoOrderType?: StrategyTriggerOrderTypeV3;
-  ocoOrderPrice?: string;
-}
-⋮----
-export interface StrategyTrailingStopParamsV3 {
-  activationPrice?: string;
-  activationType?: string;
-  trailType?: string;
-  trailVariance?: string;
-  preOrderType?: StrategyTriggerOrderTypeV3;
-  preOrderPrice?: string;
-}
-⋮----
-export interface StrategyIcebergParamsV3 {
-  splitMode?: string;
-  qtyPerOrder?: string;
-  splitOrderNumbers?: string;
-  orderPreference?: string;
-  executionStrategy?: string;
-  fixedDistanceType?: string;
-  distance?: string;
-  fixedPrice?: string;
-  priceLimit?: string;
-}
-⋮----
-export interface StrategyTwapParamsV3 {
-  duration?: string;
-  interval?: string;
-  orderType?: StrategyTriggerOrderTypeV3;
-  limitOffsetType?: string;
-  limitOffsetPercentage?: string;
-  limitOffsetSpread?: string;
-  twapTriggerPrice?: string;
-  twapTerminationPrice?: string;
-}
-⋮----
-export interface PlaceStrategyOrderRequestV3 {
-  category:
-    | 'SPOT'
-    | 'MARGIN'
-    | 'USDT-FUTURES'
-    | 'COIN-FUTURES'
-    | 'USDC-FUTURES';
-  symbol: string;
-  clientOid?: string;
-  type?: StrategyOrderTypeV3;
-  tpslMode?: 'full' | 'partial';
-  /** Required when tpslMode=partial or for trigger orders */
-  qty?: string;
-  side?: 'buy' | 'sell';
-  posSide?: 'long' | 'short';
-  reduceOnly?: 'yes' | 'no';
-  /**
-   * Margin mode. Defaults to crossed. Required for isolated positions
-   * (isolated TP/SL fails with 31008 if omitted).
-   * Not in Bitget's official API docs yet. Confirmed by Bitget API devs
-   * in their OpenAPI Telegram: https://t.me/bitgetOpenapi/152235
-   */
-  marginMode?: 'isolated' | 'crossed';
-  tpTriggerBy?: StrategyTriggerByV3;
-  slTriggerBy?: StrategyTriggerByV3;
-  takeProfit?: string;
-  stopLoss?: string;
-  tpOrderType?: StrategyTriggerOrderTypeV3;
-  slOrderType?: StrategyTriggerOrderTypeV3;
-  tpLimitPrice?: string;
-  slLimitPrice?: string;
-  triggerBy?: StrategyTriggerByV3;
-  triggerPrice?: string;
-  triggerOrderType?: StrategyTriggerOrderTypeV3;
-  triggerOrderPrice?: string;
-  ocoParams?: StrategyOcoParamsV3;
-  trailingStopParams?: StrategyTrailingStopParamsV3;
-  icebergParams?: StrategyIcebergParamsV3;
-  twapParams?: StrategyTwapParamsV3;
-}
-⋮----
-/** Required when tpslMode=partial or for trigger orders */
-⋮----
-/**
-   * Margin mode. Defaults to crossed. Required for isolated positions
-   * (isolated TP/SL fails with 31008 if omitted).
-   * Not in Bitget's official API docs yet. Confirmed by Bitget API devs
-   * in their OpenAPI Telegram: https://t.me/bitgetOpenapi/152235
-   */
-⋮----
-export interface ModifyStrategyOrderRequestV3 {
-  orderId?: string;
-  clientOid?: string;
-  qty: string;
-  tpTriggerBy?: StrategyTriggerByV3;
-  slTriggerBy?: StrategyTriggerByV3;
-  takeProfit?: string;
-  stopLoss?: string;
-  tpOrderType?: StrategyTriggerOrderTypeV3;
-  slOrderType?: StrategyTriggerOrderTypeV3;
-  tpLimitPrice?: string;
-  slLimitPrice?: string;
-  triggerBy?: StrategyTriggerByV3;
-  triggerPrice?: string;
-  triggerOrderType?: StrategyTriggerOrderTypeV3;
-  triggerOrderPrice?: string;
-}
-⋮----
-export interface CancelStrategyOrderRequestV3 {
-  orderId?: string;
-  clientOid?: string;
-}
-⋮----
-export interface GetUnfilledStrategyOrdersRequestV3 {
-  category:
-    | 'SPOT'
-    | 'MARGIN'
-    | 'USDT-FUTURES'
-    | 'COIN-FUTURES'
-    | 'USDC-FUTURES';
-  type?: StrategyOrderTypeV3;
-}
-⋮----
-export interface GetHistoryStrategyOrdersRequestV3 {
-  category:
-    | 'SPOT'
-    | 'MARGIN'
-    | 'USDT-FUTURES'
-    | 'COIN-FUTURES'
-    | 'USDC-FUTURES';
-  type?: StrategyOrderTypeV3;
-  startTime?: string;
-  endTime?: string;
-  limit?: string;
-  /** Observed as a number though the docs say string. */
-  cursor?: string | number;
-}
-⋮----
-/** Observed as a number though the docs say string. */
-⋮----
-export interface GetStrategySubOrdersRequestV3 {
-  orderId?: string;
-  clientOid?: string;
-  limit?: string;
-  cursor?: string;
-}
-
-================
-File: src/types/response/v3/strategy.ts
-================
-import type {
-  StrategyIcebergParamsV3,
-  StrategyOcoParamsV3,
-  StrategyOrderStatusV3,
-  StrategyOrderTypeV3,
-  StrategyTrailingStopParamsV3,
-  StrategyTriggerByV3,
-  StrategyTriggerOrderTypeV3,
-  StrategyTwapParamsV3,
-} from '../../request/v3/strategy.js';
-⋮----
-export interface PlaceStrategyOrderResponseV3 {
-  orderId: string;
-  clientOid: string;
-}
-⋮----
-export interface ModifyStrategyOrderResponseV3 {
-  orderId: string;
-  clientOid: string;
-}
-⋮----
-export interface StrategyOrderV3 {
-  orderId: string;
-  clientOid: string;
-  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES' | string;
-  symbol: string;
-  qty: string;
-  /** buy / sell. Same field as the WS order push. */
-  side?: 'buy' | 'sell';
-  /** Can be null (seen live on unfilled trigger orders; user report t.me/bitgetOpenapi/153322, staff checking) */
-  posSide: 'long' | 'short' | null;
-  status: StrategyOrderStatusV3;
-  type?: StrategyOrderTypeV3 | string;
-  triggerType?: 'takeProfit' | 'stopLoss';
-  tpTriggerBy?: StrategyTriggerByV3;
-  slTriggerBy?: StrategyTriggerByV3;
-  takeProfit?: string;
-  stopLoss?: string;
-  tpOrderType?: StrategyTriggerOrderTypeV3;
-  slOrderType?: StrategyTriggerOrderTypeV3;
-  tpLimitPrice?: string;
-  slLimitPrice?: string;
-  triggerBy?: StrategyTriggerByV3;
-  triggerPrice?: string;
-  triggerOrderType?: StrategyTriggerOrderTypeV3;
-  triggerOrderPrice?: string;
-  ocoParams?: StrategyOcoParamsV3;
-  trailingStopParams?: StrategyTrailingStopParamsV3;
-  icebergParams?: StrategyIcebergParamsV3;
-  twapParams?: StrategyTwapParamsV3;
-  createdTime: string;
-  updatedTime: string;
-  /** crossed or isolated. Returned by unfilled and history strategy orders */
-  marginMode?: 'crossed' | 'isolated';
-}
-⋮----
-/** buy / sell. Same field as the WS order push. */
-⋮----
-/** Can be null (seen live on unfilled trigger orders; user report t.me/bitgetOpenapi/153322, staff checking) */
-⋮----
-/** crossed or isolated. Returned by unfilled and history strategy orders */
-⋮----
-export interface HistoryStrategyOrderV3 extends StrategyOrderV3 {
-  /** Empty for strategy types other than tpsl */
-  tpslMode?: 'full' | 'partial' | '';
-}
-⋮----
-/** Empty for strategy types other than tpsl */
-⋮----
-export interface StrategySubOrderV3 {
-  subOrderId: string;
-  subClientOid?: string;
-  orderId?: string;
-  clientOid?: string;
-  category?: string;
-  symbol?: string;
-  side?: string;
-  posSide?: string;
-  orderType?: string;
-  price?: string;
-  qty?: string;
-  cumExecQty?: string;
-  avgPrice?: string;
-  status?: string;
-  createdTime?: string;
-  updatedTime?: string;
-}
-
-================
-File: src/types/websockets/ws-api.ts
-================
-import { WS_KEY_MAP } from '../../util/websocket-util.js';
-import {
-  CancelOrderRequestV3,
-  ModifyOrderRequestV3,
-} from '../request/v3/trade.js';
-import {
-  CancelOrderResponseV3,
-  ModifyOrderResponseV3,
-} from '../response/v3/trade.js';
-import { WSAPIPlaceOrderRequestV3 } from './ws-api-request.js';
-import { WSAPIPlaceOrderResponseV3 } from './ws-api-response.js';
-import { BitgetInstTypeV3, WsKey } from './ws-general.js';
-⋮----
-export type WSOperation = 'subscribe' | 'unsubscribe' | 'login';
-⋮----
-// When new WS API operations are added, make sure to also update WS_API_Operations[] below
-export type WSAPIOperation =
-  | 'place-order'
-  | 'batch-place'
-  | 'cancel-order'
-  | 'batch-cancel'
-  | 'modify-order'
-  | 'batch-modify';
-⋮----
-export interface WSOperationLoginParams {
-  apiKey: string;
-  passphrase: string;
-  timestamp: number;
-  sign: string;
-}
-⋮----
-export interface WSAPIRequestBitgetV3<TWSParams> {
-  op: 'trade';
-  id: string;
-  category: BitgetInstTypeV3;
-  topic: WSAPIOperation;
-  args: TWSParams | TWSParams[];
-  /**
-   * Broker rebate code. Top-level, not inside args.
-   * Place-order docs name this field. Sent on place-order and batch-place.
-   */
-  apiCode?: string;
-  /** Client-side request timestamp; required for receiveWindow on place-order */
-  requestTime?: string;
-}
-⋮----
-/**
-   * Broker rebate code. Top-level, not inside args.
-   * Place-order docs name this field. Sent on place-order and batch-place.
-   */
-⋮----
-/** Client-side request timestamp; required for receiveWindow on place-order */
-⋮----
-export interface WSAPIRequestFlags {
-  /** If true, will skip auth requirement for WS API connection */
-  authIsOptional?: boolean | undefined;
-  /** Client-side timestamp in ms. Overrides the envelope timestamp, which defaults to String(Date.now()) when any order has receiveWindow */
-  requestTime?: string;
-}
-⋮----
-/** If true, will skip auth requirement for WS API connection */
-⋮----
-/** Client-side timestamp in ms. Overrides the envelope timestamp, which defaults to String(Date.now()) when any order has receiveWindow */
-⋮----
-export type Exact<T> = {
-  // This part says: if there's any key that's not in T, it's an error
-  [K: string]: never;
-} & {
-  [K in keyof T]: T[K];
-};
-⋮----
-// This part says: if there's any key that's not in T, it's an error
-⋮----
-/**
-
-/**
- * V2 request looks like this:
-{
-  "op":"subscribe",
-  "args":[
-      {
-          "instType":"SPOT",
-          "channel":"ticker",
-          "instId":"BTCUSDT"
-      },
-      {
-          "instType":"SPOT",
-          "channel":"candle5m",
-          "instId":"BTCUSDT"
-      }
-  ]
-}
- */
-export interface WsRequestOperationBitget<TWSRequestArg> {
-  op: WSOperation;
-  args?: (TWSRequestArg | string | number)[];
-}
-export interface WSAPIRateLimitV3 {
-  limit: string;
-  remaining: string;
-}
-⋮----
-export interface WSAPIResponse<
-  TResponseData extends object = object,
-  TOperation extends WSAPIOperation = WSAPIOperation,
-> {
-  wsKey: WsKey;
-  /** Auto-generated */
-  id: string;
-  event: 'trade';
-  category: BitgetInstTypeV3;
-  topic: TOperation;
-  args: TResponseData;
-  code: '0' | string;
-  msg: 'success' | string;
-  ts: string;
-  /** Connection ID (trade operation responses, May 2026+) */
-  connId?: string;
-  /** Gateway receive time, Unix microseconds */
-  receiveTime?: string;
-  /** Gateway push time, Unix microseconds */
-  pushTime?: string;
-  rateLimit?: WSAPIRateLimitV3[];
-}
-⋮----
-/** Auto-generated */
-⋮----
-/** Connection ID (trade operation responses, May 2026+) */
-⋮----
-/** Gateway receive time, Unix microseconds */
-⋮----
-/** Gateway push time, Unix microseconds */
-⋮----
-/**
- * List of operations supported for this WsKey (connection)
- */
-export interface WsAPIWsKeyTopicMap {
-  [WS_KEY_MAP.v3Private]: WSAPIOperation;
-}
-⋮----
-/**
- * Request parameters expected per operation
- */
-export interface WsAPITopicRequestParamMap {
-  // https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
-  'place-order': WSAPIPlaceOrderRequestV3;
-  // https://www.bitget.com/api-doc/uta/websocket/private/Batch-Place-Order-Channel
-  'batch-place': WSAPIPlaceOrderRequestV3[];
-  // https://www.bitget.com/api-doc/uta/websocket/private/Cancel-Order-Channel
-  'cancel-order': CancelOrderRequestV3;
-  // https://www.bitget.com/docs/uta/websocket/private/Batch-Cancel-Order-Channel
-  'batch-cancel': CancelOrderRequestV3[];
-  'modify-order': ModifyOrderRequestV3;
-  'batch-modify': ModifyOrderRequestV3[];
-}
-⋮----
-// https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
-⋮----
-// https://www.bitget.com/api-doc/uta/websocket/private/Batch-Place-Order-Channel
-⋮----
-// https://www.bitget.com/api-doc/uta/websocket/private/Cancel-Order-Channel
-⋮----
-// https://www.bitget.com/docs/uta/websocket/private/Batch-Cancel-Order-Channel
-⋮----
-/**
- * Response structure expected for each operation
- */
-export interface WsAPIOperationResponseMap {
-  // https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
-  'place-order': WSAPIResponse<[WSAPIPlaceOrderResponseV3], 'place-order'>;
-  // https://www.bitget.com/api-doc/uta/websocket/private/Batch-Place-Order-Channel
-  'batch-place': WSAPIResponse<WSAPIPlaceOrderResponseV3[], 'batch-place'>;
-  // https://www.bitget.com/api-doc/uta/websocket/private/Cancel-Order-Channel
-  'cancel-order': WSAPIResponse<[CancelOrderResponseV3], 'cancel-order'>;
-  // https://www.bitget.com/docs/uta/websocket/private/Batch-Cancel-Order-Channel
-  'batch-cancel': WSAPIResponse<CancelOrderResponseV3[], 'batch-cancel'>;
-  'modify-order': WSAPIResponse<[ModifyOrderResponseV3], 'modify-order'>;
-  'batch-modify': WSAPIResponse<ModifyOrderResponseV3[], 'batch-modify'>;
-}
-⋮----
-// https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
-⋮----
-// https://www.bitget.com/api-doc/uta/websocket/private/Batch-Place-Order-Channel
-⋮----
-// https://www.bitget.com/api-doc/uta/websocket/private/Cancel-Order-Channel
-⋮----
-// https://www.bitget.com/docs/uta/websocket/private/Batch-Cancel-Order-Channel
 
 ================
 File: src/rest-client-v2.ts
@@ -16907,6 +15953,960 @@ getLoanOrder(
   ): Promise<APIResponse<InstLoanOrderV2[]>>
 
 ================
+File: src/websocket-client-v3.ts
+================
+import {
+  WsAPIOperationResponseMap,
+  WSAPIRequestBitgetV3,
+  WSAPIRequestFlags,
+  WsAPITopicRequestParamMap,
+  WsAPIWsKeyTopicMap,
+  WSOperation,
+  WSOperationLoginParams,
+  WsRequestOperationBitget,
+} from './types/websockets/ws-api.js';
+import { MessageEventLike } from './types/websockets/ws-events.js';
+import {
+  BitgetInstTypeV3,
+  WsKey,
+  WsTopicV3,
+} from './types/websockets/ws-general.js';
+import {
+  BaseWebsocketClient,
+  EmittableEvent,
+  MidflightWsRequestEvent,
+} from './util/BaseWSClient.js';
+import { CHANNEL_API_CODE, isWsPong } from './util/requestUtils.js';
+import { isWSAPIResponse } from './util/type-guards.js';
+import { SignAlgorithm, signMessage } from './util/webCryptoAPI.js';
+import {
+  getMaxTopicsPerSubscribeEvent,
+  getNormalisedTopicRequests,
+  getPromiseRefForWSAPIRequest,
+  getWsUrl,
+  WS_AUTH_ON_CONNECT_KEYS,
+  WS_KEY_MAP,
+  WS_LOGGER_CATEGORY,
+  WsTopicRequest,
+} from './util/websocket-util.js';
+import { WSConnectedResult } from './util/WsStore.types.js';
+⋮----
+/**
+ * WebSocket client dedicated to the unified account (V3) WebSockets.
+ *
+ * Your Bitget account needs to be upgraded to unified account mode, to use the account-level WebSocket topics.
+ */
+export class WebsocketClientV3 extends BaseWebsocketClient<
+⋮----
+WsRequestOperationBitget<object> // subscribe requests have an "args" parameter with an object within
+⋮----
+/**
+   * Request connection of all dependent (public & private) websockets, instead of waiting for automatic connection by library
+   */
+public connectAll(): Promise<WSConnectedResult | undefined>[]
+⋮----
+/**
+   * Ensures the WS API connection is active and ready.
+   *
+   * You do not need to call this, but if you call this before making any WS API requests,
+   * it can accelerate the first request (by preparing the connection in advance).
+   */
+public connectWSAPI(): Promise<unknown>
+⋮----
+/** This call automatically ensures the connection is active AND authenticated before resolving */
+⋮----
+/**
+   * Request subscription to one or more topics. Pass topics as either an array of strings,
+   * or array of objects (if the topic has parameters).
+   *
+   * Objects should be formatted as {topic: string, params: object, category: CategoryV5}.
+   *
+   * - Subscriptions are automatically routed to the correct websocket connection.
+   * - Authentication/connection is automatic.
+   * - Resubscribe after network issues is automatic.
+   *
+   * Call `unsubscribe(topics)` to remove topics
+   */
+public subscribe<TWSPayload extends { instType?: BitgetInstTypeV3 }>(
+    requests:
+      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
+      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
+    wsKey: WsKey,
+  ): Promise<unknown>
+⋮----
+/**
+   * Unsubscribe from one or more topics. Similar to subscribe() but in reverse.
+   *
+   * - Requests are automatically routed to the correct websocket connection.
+   * - These topics will be removed from the topic cache, so they won't be subscribed to again.
+   */
+public unsubscribe<TWSPayload extends { instType?: BitgetInstTypeV3 }>(
+    requests:
+      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
+      | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
+    wsKey: WsKey,
+  )
+⋮----
+/**
+   *
+   *
+   * Internal methods required to integrate with the BaseWSClient
+   *
+   *
+   */
+⋮----
+protected sendPingEvent(wsKey: WsKey): void
+⋮----
+protected sendPongEvent(wsKey: WsKey): void
+⋮----
+protected isWsPing(data: any): boolean
+⋮----
+protected isWsPong(data: any): boolean
+⋮----
+protected isPrivateTopicRequest(
+    _request: WsTopicRequest<string>,
+    wsKey: WsKey,
+  ): boolean
+⋮----
+protected getPrivateWSKeys(): WsKey[]
+⋮----
+protected isAuthOnConnectWsKey(wsKey: WsKey): boolean
+⋮----
+protected async getWsUrl(wsKey: WsKey): Promise<string>
+⋮----
+protected getMaxTopicsPerSubscribeEvent(wsKey: WsKey): number | null
+⋮----
+/**
+   * @returns one or more correctly structured request events for performing a operations over WS. This can vary per exchange spec.
+   */
+protected async getWsRequestEvents(
+    operation: WSOperation,
+    requests: WsTopicRequest<string, object>[],
+  ): Promise<MidflightWsRequestEvent<WsRequestOperationBitget<object>>[]>
+⋮----
+// Previously used to track topics in a request. Keeping this for subscribe/unsubscribe requests, no need for incremental values
+⋮----
+/**
+      {
+        "op":"subscribe",
+        "args":[
+            {
+                "instType":"spot",
+                "topic":"ticker",
+                "symbol":"BTCUSDT"
+            },
+            {
+                "instType":"spot",
+                "topic":"candle5m",
+                "symbol":"BTCUSDT"
+            }
+        ]
+      }
+    */
+⋮----
+// const request = {
+//   topic: 'ticker',
+//   payload: { instType: 'spot', symbol: 'BTCUSDT' },
+// };
+// becomes:
+// const request = {
+//   topic: 'ticker',
+//   instType: 'spot',
+//   symbol: 'BTCUSDT',
+// };
+⋮----
+private async getWsAuthSignature(
+    wsKey: WsKey,
+  ): Promise<{ expiresAt: number; signature: string }>
+⋮----
+private async signMessage(
+    paramsStr: string,
+    secret: string,
+    method: 'hex' | 'base64',
+    algorithm: SignAlgorithm,
+  ): Promise<string>
+⋮----
+protected async getWsAuthRequestEvent(
+    wsKey: WsKey,
+  ): Promise<WsRequestOperationBitget<WSOperationLoginParams>>
+⋮----
+/**
+   * Abstraction called to sort ws events into emittable event types (response to a request, data update, etc)
+   */
+protected resolveEmittableEvents(
+    wsKey: WsKey,
+    event: MessageEventLike,
+  ): EmittableEvent[]
+⋮----
+/**
+       * WS API response handling
+       */
+⋮----
+// const eg1 = {
+//   event: 'error',
+//   id: '1',
+//   code: '43012',
+//   msg: 'Insufficient balance',
+// };
+⋮----
+// WS API Success
+⋮----
+/**
+       * V3 event handling for consumers - behaves the same as V2
+       */
+⋮----
+// v2 authentication event
+⋮----
+// messageType: typeof msg,
+// messageString: JSON.stringify(msg),
+⋮----
+// Service upgrade (30033): Bitget sends this ~60s before disconnect. Log and let automatic reconnect handle when connection drops.
+⋮----
+// messageType: typeof msg,
+// messageString: JSON.stringify(msg),
+⋮----
+// fallback emit anyway
+⋮----
+/**
+   * V3/UTA supports order placement via WebSockets. This is the WS API:
+   * https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel
+   *
+   * @returns a promise that resolves/rejects when a matching response arrives
+   */
+async sendWSAPIRequest<
+    TWSKey extends keyof WsAPIWsKeyTopicMap,
+    TWSOperation extends WsAPIWsKeyTopicMap[TWSKey],
+    TWSParams extends WsAPITopicRequestParamMap[TWSOperation],
+    TWSAPIResponse extends
+      WsAPIOperationResponseMap[TWSOperation] = WsAPIOperationResponseMap[TWSOperation],
+  >(
+    wsKey: WsKey,
+    operation: TWSOperation,
+    category: BitgetInstTypeV3,
+    params: TWSParams & { signRequest?: boolean },
+    requestFlags?: WSAPIRequestFlags,
+  ): Promise<TWSAPIResponse>
+⋮----
+// this.logger.trace('sendWSAPIRequest(): assertIsAuthenticated(${wsKey})...');
+⋮----
+// this.logger.trace('sendWSAPIRequest(): assertIsAuthenticated(${wsKey}) ok');
+⋮----
+// Ensure "args" is always wrapped as array
+⋮----
+// Store deferred promise, resolved within the "resolveEmittableEvents" method while parsing incoming events
+⋮----
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+⋮----
+// Enrich returned promise with request context for easier debugging
+⋮----
+// throw e;
+⋮----
+// Send event
+⋮----
+// Return deferred promise, so caller can await this call
+
+================
+File: src/types/websockets/ws-events.ts
+================
+export interface MessageEventLike {
+  target: WebSocket;
+  type: 'message';
+  data: string;
+}
+⋮----
+export function isMessageEvent(msg: unknown): msg is MessageEventLike
+⋮----
+export interface WsBaseEvent<TAction = 'snapshot' | string, TData = unknown> {
+  action: TAction;
+  arg: unknown;
+  data: TData[];
+}
+⋮----
+export interface WsSnapshotChannelEvent extends WsBaseEvent<'snapshot'> {
+  arg: {
+    instType: string;
+    channel: string;
+    instId: string;
+  };
+}
+⋮----
+export interface WsSnapshotAccountEvent extends WsBaseEvent<'snapshot'> {
+  arg: {
+    instType: string;
+    channel: 'account';
+    instId: string;
+  };
+}
+⋮----
+export interface WsSnapshotPositionsEvent extends WsBaseEvent<'snapshot'> {
+  arg: {
+    instType: string;
+    channel: 'positions';
+    instId: string;
+  };
+}
+⋮----
+export interface WsAccountSnapshotDataUMCBL {
+  marginCoin: string;
+  locked: string;
+  available: string;
+  maxOpenPosAvailable: string;
+  maxTransferOut: string;
+  equity: string;
+  usdtEquity: string;
+}
+⋮----
+export interface WsAccountSnapshotUMCBL extends WsBaseEvent<'snapshot'> {
+  arg: {
+    instType: 'umcbl';
+    channel: 'account';
+    instId: string;
+  };
+  data: WsAccountSnapshotDataUMCBL[];
+}
+⋮----
+export interface WsPositionSnapshotDataUMCBL {
+  posId: string;
+  instId: string;
+  instName: string;
+  marginCoin: string;
+  margin: string;
+  marginMode: string;
+  holdSide: string;
+  holdMode: string;
+  total: string;
+  available: string;
+  locked: string;
+  averageOpenPrice: string;
+  leverage: number;
+  achievedProfits: string;
+  upl: string;
+  uplRate: string;
+  liqPx: string;
+  keepMarginRate: string;
+  marginRate: string;
+  cTime: string;
+  uTime: string;
+  markPrice: string;
+  /** Cash dividend, USDT (Classic V2 positions channel) */
+  cashDividend?: string;
+}
+⋮----
+/** Cash dividend, USDT (Classic V2 positions channel) */
+⋮----
+/** UTA reality-fills public trade row. All fills are from the taker's perspective */
+export interface WsRealityFillDataV3 {
+  symbol: string;
+  execId: string;
+  price: string;
+  size: string;
+  side: 'buy' | 'sell';
+  execVenue: 'internal_market' | 'lit_market';
+  ts: string;
+}
+⋮----
+/**
+ * UTA reality-fills push. No historical snapshot is sent on subscription.
+ * Requires API key authentication and BD whitelist access.
+ * https://www.bitget.com/docs/uta/websocket/reality/public/Reality-Fills-Channel
+ */
+export interface WsRealityFillsEventV3
+  extends WsBaseEvent<'update', WsRealityFillDataV3> {
+  arg: {
+    instType: 'UTA';
+    topic: 'reality-fills';
+    symbol: string;
+  };
+  ts: string;
+}
+⋮----
+/** UTA fast-fill push data. Only the calling user's fills are returned */
+export interface WsFastFillDataV3 {
+  category:
+    | 'spot'
+    | 'margin'
+    | 'usdt-futures'
+    | 'coin-futures'
+    | 'usdc-futures';
+  orderId: string;
+  clientOid: string;
+  symbol: string;
+  execId: string;
+  side: 'buy' | 'sell';
+  holdSide: 'long' | 'short';
+  execPrice: string;
+  execQty: string;
+  tradeScope: 'taker' | 'maker';
+  /** Empty for fills outside Reality (rToken) trading */
+  execVenue: 'internal_market' | 'lit_market' | '';
+  execTime: string;
+  updatedTime: string;
+}
+⋮----
+/** Empty for fills outside Reality (rToken) trading */
+⋮----
+/**
+ * UTA fast-fill push. data is a single object, not an array.
+ * https://www.bitget.com/docs/uta/websocket/private/Fast-Fill-Channel
+ */
+export interface WsFastFillEventV3 {
+  arg: {
+    instType: 'UTA';
+    topic: 'fast-fill';
+  };
+  action: 'update';
+  ts: number;
+  data: WsFastFillDataV3;
+}
+⋮----
+/** UTA reality-orderbook push (ts/seq/pseq removed July 2026). Every push is a full snapshot. */
+export interface WsRealityOrderBookDataV3 {
+  a: [string, string][];
+  b: [string, string][];
+}
+⋮----
+/**
+ * UTA reality-orderbook-segmented push.
+ * Each level is [price, onshoreQty, offshoreQty].
+ * Every push is a full snapshot. Whitelist required.
+ * Go-live 20 Oct 2026. Pairs that have not finished the matching-engine upgrade do not push.
+ * A crossed book after the upgrade is expected.
+ */
+export interface WsRealityOrderBookSegmentedDataV3 {
+  a: [string, string, string][];
+  b: [string, string, string][];
+}
+⋮----
+export interface WSPositionSnapshotUMCBL extends WsBaseEvent<'snapshot'> {
+  arg: {
+    instType: 'umcbl';
+    channel: 'positions';
+    instId: string;
+  };
+  data: WsPositionSnapshotDataUMCBL[];
+}
+⋮----
+/** Classic V2 depth channel push data. checksum removed May 2026 - use seq instead */
+export interface WsDepthBookDataV2 {
+  asks: [string, string][];
+  bids: [string, string][];
+  ts: string;
+  seq: string;
+  /** Futures books channel only - previous push serial number */
+  pseq?: string;
+}
+⋮----
+/** Futures books channel only - previous push serial number */
+⋮----
+/** UTA account channel coin row */
+export interface WsAccountCoinV3 {
+  coin: string;
+  balance: string;
+  /** Coin balance before borrowing-related amounts are deducted */
+  balanceOriginal?: string;
+  available: string;
+  locked: string;
+  equity: string;
+  usdValue: string;
+  borrow: string;
+  debts: string;
+  bonus?: string;
+  /** Platform collateral limit status */
+  collateralLimitStatus?:
+    | 'normal'
+    | 'user_warning'
+    | 'platform_warning'
+    | 'user_limited'
+    | 'platform_limited';
+}
+⋮----
+/** Coin balance before borrowing-related amounts are deducted */
+⋮----
+/** Platform collateral limit status */
+⋮----
+/** UTA account channel push. action is snapshot or update */
+export interface WsAccountDataV3 {
+  totalEquity: string;
+  effEquity: string;
+  mmr: string;
+  imr: string;
+  mgnRatio: string;
+  positionMgnRatio: string;
+  unrealisedPnL: string;
+  coin: WsAccountCoinV3[];
+}
+⋮----
+/**
+ * UTA depth push.
+ * books1 and books5: every message is a full snapshot.
+ * books and books50: the first message is a snapshot, later messages are incremental updates.
+ * Do not replace the local book with a books or books50 update.
+ * pseq is set on books and books50.
+ * rToken: books1 pushes at all times. books5, books50, and books push only outside US market hours.
+ */
+export interface WsOrderBookDataV3 {
+  a: [string, string][];
+  b: [string, string][];
+  seq: string | number;
+  pseq?: string | number;
+  /** Present on the books topic */
+  maxDepth?: string;
+  ts: string;
+}
+⋮----
+/** Present on the books topic */
+
+================
+File: src/types/request/v3/strategy.ts
+================
+export type StrategyOrderTypeV3 =
+  | 'tpsl'
+  | 'trigger'
+  | 'oco'
+  | 'trailing_stop'
+  | 'iceberg'
+  | 'twap';
+⋮----
+export type StrategyOrderStatusV3 =
+  | 'pending'
+  | 'success'
+  | 'failed'
+  | 'cancelled'
+  | 'submitting';
+⋮----
+export type StrategyTriggerByV3 = 'market' | 'mark';
+⋮----
+export type StrategyTriggerOrderTypeV3 = 'limit' | 'market';
+⋮----
+export interface StrategyOcoParamsV3 {
+  ocoLimitPrice?: string;
+  ocoTriggerPrice?: string;
+  ocoOrderType?: StrategyTriggerOrderTypeV3;
+  ocoOrderPrice?: string;
+}
+⋮----
+export interface StrategyTrailingStopParamsV3 {
+  activationPrice?: string;
+  activationType?: string;
+  trailType?: string;
+  trailVariance?: string;
+  preOrderType?: StrategyTriggerOrderTypeV3;
+  preOrderPrice?: string;
+}
+⋮----
+export interface StrategyIcebergParamsV3 {
+  splitMode?: string;
+  qtyPerOrder?: string;
+  splitOrderNumbers?: string;
+  orderPreference?: string;
+  executionStrategy?: string;
+  fixedDistanceType?: string;
+  distance?: string;
+  fixedPrice?: string;
+  priceLimit?: string;
+}
+⋮----
+export interface StrategyTwapParamsV3 {
+  duration?: string;
+  interval?: string;
+  orderType?: StrategyTriggerOrderTypeV3;
+  limitOffsetType?: string;
+  limitOffsetPercentage?: string;
+  limitOffsetSpread?: string;
+  twapTriggerPrice?: string;
+  twapTerminationPrice?: string;
+}
+⋮----
+export interface PlaceStrategyOrderRequestV3 {
+  category:
+    | 'SPOT'
+    | 'MARGIN'
+    | 'USDT-FUTURES'
+    | 'COIN-FUTURES'
+    | 'USDC-FUTURES';
+  symbol: string;
+  clientOid?: string;
+  type?: StrategyOrderTypeV3;
+  tpslMode?: 'full' | 'partial';
+  /** Required when tpslMode=partial or for trigger orders */
+  qty?: string;
+  side?: 'buy' | 'sell';
+  posSide?: 'long' | 'short';
+  reduceOnly?: 'yes' | 'no';
+  /**
+   * Margin mode. Defaults to crossed. Required for isolated positions
+   * (isolated TP/SL fails with 31008 if omitted).
+   * Not in Bitget's official API docs yet. Confirmed by Bitget API devs
+   * in their OpenAPI Telegram: https://t.me/bitgetOpenapi/152235
+   */
+  marginMode?: 'isolated' | 'crossed';
+  tpTriggerBy?: StrategyTriggerByV3;
+  slTriggerBy?: StrategyTriggerByV3;
+  takeProfit?: string;
+  stopLoss?: string;
+  tpOrderType?: StrategyTriggerOrderTypeV3;
+  slOrderType?: StrategyTriggerOrderTypeV3;
+  tpLimitPrice?: string;
+  slLimitPrice?: string;
+  triggerBy?: StrategyTriggerByV3;
+  triggerPrice?: string;
+  triggerOrderType?: StrategyTriggerOrderTypeV3;
+  triggerOrderPrice?: string;
+  ocoParams?: StrategyOcoParamsV3;
+  trailingStopParams?: StrategyTrailingStopParamsV3;
+  icebergParams?: StrategyIcebergParamsV3;
+  twapParams?: StrategyTwapParamsV3;
+}
+⋮----
+/** Required when tpslMode=partial or for trigger orders */
+⋮----
+/**
+   * Margin mode. Defaults to crossed. Required for isolated positions
+   * (isolated TP/SL fails with 31008 if omitted).
+   * Not in Bitget's official API docs yet. Confirmed by Bitget API devs
+   * in their OpenAPI Telegram: https://t.me/bitgetOpenapi/152235
+   */
+⋮----
+export interface ModifyStrategyOrderRequestV3 {
+  orderId?: string;
+  clientOid?: string;
+  qty: string;
+  tpTriggerBy?: StrategyTriggerByV3;
+  slTriggerBy?: StrategyTriggerByV3;
+  takeProfit?: string;
+  stopLoss?: string;
+  tpOrderType?: StrategyTriggerOrderTypeV3;
+  slOrderType?: StrategyTriggerOrderTypeV3;
+  tpLimitPrice?: string;
+  slLimitPrice?: string;
+  triggerBy?: StrategyTriggerByV3;
+  triggerPrice?: string;
+  triggerOrderType?: StrategyTriggerOrderTypeV3;
+  triggerOrderPrice?: string;
+}
+⋮----
+export interface CancelStrategyOrderRequestV3 {
+  orderId?: string;
+  clientOid?: string;
+}
+⋮----
+export interface GetUnfilledStrategyOrdersRequestV3 {
+  category:
+    | 'SPOT'
+    | 'MARGIN'
+    | 'USDT-FUTURES'
+    | 'COIN-FUTURES'
+    | 'USDC-FUTURES';
+  type?: StrategyOrderTypeV3;
+}
+⋮----
+export interface GetHistoryStrategyOrdersRequestV3 {
+  category:
+    | 'SPOT'
+    | 'MARGIN'
+    | 'USDT-FUTURES'
+    | 'COIN-FUTURES'
+    | 'USDC-FUTURES';
+  type?: StrategyOrderTypeV3;
+  startTime?: string;
+  endTime?: string;
+  limit?: string;
+  /** Observed as a number though the docs say string. */
+  cursor?: string | number;
+}
+⋮----
+/** Observed as a number though the docs say string. */
+⋮----
+export interface GetStrategySubOrdersRequestV3 {
+  orderId?: string;
+  clientOid?: string;
+  limit?: string;
+  cursor?: string;
+}
+
+================
+File: src/types/response/v3/strategy.ts
+================
+import type {
+  StrategyIcebergParamsV3,
+  StrategyOcoParamsV3,
+  StrategyOrderStatusV3,
+  StrategyOrderTypeV3,
+  StrategyTrailingStopParamsV3,
+  StrategyTriggerByV3,
+  StrategyTriggerOrderTypeV3,
+  StrategyTwapParamsV3,
+} from '../../request/v3/strategy.js';
+⋮----
+export interface PlaceStrategyOrderResponseV3 {
+  orderId: string;
+  clientOid: string;
+}
+⋮----
+export interface ModifyStrategyOrderResponseV3 {
+  orderId: string;
+  clientOid: string;
+}
+⋮----
+export interface StrategyOrderV3 {
+  orderId: string;
+  clientOid: string;
+  category: 'USDT-FUTURES' | 'COIN-FUTURES' | 'USDC-FUTURES' | string;
+  symbol: string;
+  qty: string;
+  /** buy / sell. Same field as the WS order push. */
+  side?: 'buy' | 'sell';
+  /** Can be null (seen live on unfilled trigger orders; user report t.me/bitgetOpenapi/153322, staff checking) */
+  posSide: 'long' | 'short' | null;
+  status: StrategyOrderStatusV3;
+  type?: StrategyOrderTypeV3 | string;
+  triggerType?: 'takeProfit' | 'stopLoss';
+  tpTriggerBy?: StrategyTriggerByV3;
+  slTriggerBy?: StrategyTriggerByV3;
+  takeProfit?: string;
+  stopLoss?: string;
+  tpOrderType?: StrategyTriggerOrderTypeV3;
+  slOrderType?: StrategyTriggerOrderTypeV3;
+  tpLimitPrice?: string;
+  slLimitPrice?: string;
+  triggerBy?: StrategyTriggerByV3;
+  triggerPrice?: string;
+  triggerOrderType?: StrategyTriggerOrderTypeV3;
+  triggerOrderPrice?: string;
+  ocoParams?: StrategyOcoParamsV3;
+  trailingStopParams?: StrategyTrailingStopParamsV3;
+  icebergParams?: StrategyIcebergParamsV3;
+  twapParams?: StrategyTwapParamsV3;
+  createdTime: string;
+  updatedTime: string;
+  /** crossed or isolated. Returned by unfilled and history strategy orders */
+  marginMode?: 'crossed' | 'isolated';
+}
+⋮----
+/** buy / sell. Same field as the WS order push. */
+⋮----
+/** Can be null (seen live on unfilled trigger orders; user report t.me/bitgetOpenapi/153322, staff checking) */
+⋮----
+/** crossed or isolated. Returned by unfilled and history strategy orders */
+⋮----
+export interface HistoryStrategyOrderV3 extends StrategyOrderV3 {
+  /** Empty for strategy types other than tpsl */
+  tpslMode?: 'full' | 'partial' | '';
+}
+⋮----
+/** Empty for strategy types other than tpsl */
+⋮----
+export interface StrategySubOrderV3 {
+  subOrderId: string;
+  subClientOid?: string;
+  orderId?: string;
+  clientOid?: string;
+  category?: string;
+  symbol?: string;
+  side?: string;
+  posSide?: string;
+  orderType?: string;
+  price?: string;
+  qty?: string;
+  cumExecQty?: string;
+  avgPrice?: string;
+  status?: string;
+  createdTime?: string;
+  updatedTime?: string;
+}
+
+================
+File: src/types/websockets/ws-api.ts
+================
+import { WS_KEY_MAP } from '../../util/websocket-util.js';
+import {
+  CancelOrderRequestV3,
+  ModifyOrderRequestV3,
+} from '../request/v3/trade.js';
+import {
+  CancelOrderResponseV3,
+  ModifyOrderResponseV3,
+} from '../response/v3/trade.js';
+import { WSAPIPlaceOrderRequestV3 } from './ws-api-request.js';
+import { WSAPIPlaceOrderResponseV3 } from './ws-api-response.js';
+import { BitgetInstTypeV3, WsKey } from './ws-general.js';
+⋮----
+export type WSOperation = 'subscribe' | 'unsubscribe' | 'login';
+⋮----
+// When new WS API operations are added, make sure to also update WS_API_Operations[] below
+export type WSAPIOperation =
+  | 'place-order'
+  | 'batch-place'
+  | 'cancel-order'
+  | 'batch-cancel'
+  | 'modify-order'
+  | 'batch-modify';
+⋮----
+export interface WSOperationLoginParams {
+  apiKey: string;
+  passphrase: string;
+  timestamp: number;
+  sign: string;
+}
+⋮----
+export interface WSAPIRequestBitgetV3<TWSParams> {
+  op: 'trade';
+  id: string;
+  category: BitgetInstTypeV3;
+  topic: WSAPIOperation;
+  args: TWSParams | TWSParams[];
+  /**
+   * Broker rebate code. Top-level, not inside args.
+   * Place-order docs name this field. Sent on place-order and batch-place.
+   */
+  apiCode?: string;
+  /** Client-side request timestamp; required for receiveWindow on place-order */
+  requestTime?: string;
+}
+⋮----
+/**
+   * Broker rebate code. Top-level, not inside args.
+   * Place-order docs name this field. Sent on place-order and batch-place.
+   */
+⋮----
+/** Client-side request timestamp; required for receiveWindow on place-order */
+⋮----
+export interface WSAPIRequestFlags {
+  /** If true, will skip auth requirement for WS API connection */
+  authIsOptional?: boolean | undefined;
+  /** Client-side timestamp in ms. Overrides the envelope timestamp, which defaults to String(Date.now()) when any order has receiveWindow */
+  requestTime?: string;
+}
+⋮----
+/** If true, will skip auth requirement for WS API connection */
+⋮----
+/** Client-side timestamp in ms. Overrides the envelope timestamp, which defaults to String(Date.now()) when any order has receiveWindow */
+⋮----
+export type Exact<T> = {
+  // This part says: if there's any key that's not in T, it's an error
+  [K: string]: never;
+} & {
+  [K in keyof T]: T[K];
+};
+⋮----
+// This part says: if there's any key that's not in T, it's an error
+⋮----
+/**
+
+/**
+ * V2 request looks like this:
+{
+  "op":"subscribe",
+  "args":[
+      {
+          "instType":"SPOT",
+          "channel":"ticker",
+          "instId":"BTCUSDT"
+      },
+      {
+          "instType":"SPOT",
+          "channel":"candle5m",
+          "instId":"BTCUSDT"
+      }
+  ]
+}
+ */
+export interface WsRequestOperationBitget<TWSRequestArg> {
+  op: WSOperation;
+  args?: (TWSRequestArg | string | number)[];
+}
+export interface WSAPIRateLimitV3 {
+  limit: string;
+  remaining: string;
+}
+⋮----
+export interface WSAPIResponse<
+  TResponseData extends object = object,
+  TOperation extends WSAPIOperation = WSAPIOperation,
+> {
+  wsKey: WsKey;
+  /** Auto-generated */
+  id: string;
+  event: 'trade';
+  category: BitgetInstTypeV3;
+  topic: TOperation;
+  args: TResponseData;
+  code: '0' | string;
+  msg: 'success' | string;
+  ts: string;
+  /** Connection ID (trade operation responses, May 2026+) */
+  connId?: string;
+  /** Gateway receive time, Unix microseconds */
+  receiveTime?: string;
+  /** Gateway push time, Unix microseconds */
+  pushTime?: string;
+  rateLimit?: WSAPIRateLimitV3[];
+}
+⋮----
+/** Auto-generated */
+⋮----
+/** Connection ID (trade operation responses, May 2026+) */
+⋮----
+/** Gateway receive time, Unix microseconds */
+⋮----
+/** Gateway push time, Unix microseconds */
+⋮----
+/**
+ * List of operations supported for this WsKey (connection)
+ */
+export interface WsAPIWsKeyTopicMap {
+  [WS_KEY_MAP.v3Private]: WSAPIOperation;
+}
+⋮----
+/**
+ * Request parameters expected per operation
+ */
+export interface WsAPITopicRequestParamMap {
+  // https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
+  'place-order': WSAPIPlaceOrderRequestV3;
+  // https://www.bitget.com/api-doc/uta/websocket/private/Batch-Place-Order-Channel
+  'batch-place': WSAPIPlaceOrderRequestV3[];
+  // https://www.bitget.com/api-doc/uta/websocket/private/Cancel-Order-Channel
+  'cancel-order': CancelOrderRequestV3;
+  // https://www.bitget.com/docs/uta/websocket/private/Batch-Cancel-Order-Channel
+  'batch-cancel': CancelOrderRequestV3[];
+  'modify-order': ModifyOrderRequestV3;
+  'batch-modify': ModifyOrderRequestV3[];
+}
+⋮----
+// https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
+⋮----
+// https://www.bitget.com/api-doc/uta/websocket/private/Batch-Place-Order-Channel
+⋮----
+// https://www.bitget.com/api-doc/uta/websocket/private/Cancel-Order-Channel
+⋮----
+// https://www.bitget.com/docs/uta/websocket/private/Batch-Cancel-Order-Channel
+⋮----
+/**
+ * Response structure expected for each operation
+ */
+export interface WsAPIOperationResponseMap {
+  // https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
+  'place-order': WSAPIResponse<[WSAPIPlaceOrderResponseV3], 'place-order'>;
+  // https://www.bitget.com/api-doc/uta/websocket/private/Batch-Place-Order-Channel
+  'batch-place': WSAPIResponse<WSAPIPlaceOrderResponseV3[], 'batch-place'>;
+  // https://www.bitget.com/api-doc/uta/websocket/private/Cancel-Order-Channel
+  'cancel-order': WSAPIResponse<[CancelOrderResponseV3], 'cancel-order'>;
+  // https://www.bitget.com/docs/uta/websocket/private/Batch-Cancel-Order-Channel
+  'batch-cancel': WSAPIResponse<CancelOrderResponseV3[], 'batch-cancel'>;
+  'modify-order': WSAPIResponse<[ModifyOrderResponseV3], 'modify-order'>;
+  'batch-modify': WSAPIResponse<ModifyOrderResponseV3[], 'batch-modify'>;
+}
+⋮----
+// https://www.bitget.com/api-doc/uta/websocket/private/Place-Order-Channel#request-parameters
+⋮----
+// https://www.bitget.com/api-doc/uta/websocket/private/Batch-Place-Order-Channel
+⋮----
+// https://www.bitget.com/api-doc/uta/websocket/private/Cancel-Order-Channel
+⋮----
+// https://www.bitget.com/docs/uta/websocket/private/Batch-Cancel-Order-Channel
+
+================
 File: src/websocket-api-client.ts
 ================
 import {
@@ -17072,291 +17072,6 @@ private setupDefaultEventListeners()
 // Blind JSON.stringify can fail on circular references
 ⋮----
 // JSON.stringify({ ...data, target: 'WebSocket' }),
-
-================
-File: src/types/response/v3/trade.ts
-================
-export interface BatchModifyOrderResponseV3 {
-  orderId: string;
-  clientOid: string;
-}
-⋮----
-export interface CancelAllOrdersResponseV3 {
-  list: {
-    orderId: string;
-    clientOid: string;
-    code: string;
-    msg: string;
-  }[];
-}
-⋮----
-export interface CancelBatchOrdersResponseV3 {
-  orderId: string;
-  clientOid: string;
-  code?: string;
-  msg?: string;
-}
-⋮----
-export interface CloseAllPositionsResponseV3 {
-  list: {
-    orderId: string;
-    clientOid: string;
-    code: string;
-    msg: string;
-  }[];
-}
-⋮----
-export interface CancelOrderResponseV3 {
-  orderId: string;
-  clientOid: string;
-}
-⋮----
-export interface GetMaxOpenAvailableResponseV3 {
-  available: string;
-  maxOpen: string;
-  buyOpenCost: string;
-  sellOpenCost: string;
-  maxBuyOpen: string;
-  maxSellOpen: string;
-  maxBuyAvailable?: string;
-  maxSellAvailable?: string;
-}
-⋮----
-export interface FeeDetailV3 {
-  feeCoin: string;
-  fee: string;
-}
-⋮----
-export interface OrderInfoV3 {
-  orderId: string;
-  clientOid: string;
-  category: string;
-  symbol: string;
-  orderType: string;
-  side: string;
-  price: string;
-  qty: string;
-  amount: string;
-  cumExecQty: string;
-  cumExecValue: string;
-  avgPrice: string;
-  timeInForce: string;
-  /**
-   * rToken routing returned on order details / WS order channel.
-   * internal_market = on-exchange only; lit_market = broker only;
-   * default = internal first then broker (former lit_market meaning, since 5 Nov 2026).
-   */
-  venue?: 'internal_market' | 'lit_market' | 'default' | string;
-  /** rToken time in force. gtd = current session, gtc = 90 days. */
-  rTokenTimeInForce?: 'gtd' | 'gtc' | string;
-  orderStatus: string;
-  posSide: string;
-  holdMode: string;
-  delegateType?: string;
-  reduceOnly: string;
-  feeDetail: FeeDetailV3[];
-  cancelReason: string;
-  execType: string;
-  stpMode?: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-/**
-   * rToken routing returned on order details / WS order channel.
-   * internal_market = on-exchange only; lit_market = broker only;
-   * default = internal first then broker (former lit_market meaning, since 5 Nov 2026).
-   */
-⋮----
-/** rToken time in force. gtd = current session, gtc = 90 days. */
-⋮----
-export type FillCategoryV3 =
-  | 'spot'
-  | 'margin'
-  | 'usdt-futures'
-  | 'coin-futures'
-  | 'usdc-futures'
-  | 'SPOT'
-  | 'MARGIN'
-  | 'USDT-FUTURES'
-  | 'COIN-FUTURES'
-  | 'USDC-FUTURES';
-⋮----
-export interface FillV3 {
-  execId: string;
-  orderId: string;
-  category: FillCategoryV3;
-  symbol: string;
-  orderType: string;
-  side: string;
-  execPrice: string;
-  execQty: string;
-  execValue: string;
-  tradeScope: string;
-  /** Empty for fills outside Reality (rToken) trading */
-  execVenue?: 'internal_market' | 'lit_market' | '';
-  feeDetail: FeeDetailV3[];
-  execPnl?: string;
-  tradeSide?: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-/** Empty for fills outside Reality (rToken) trading */
-⋮----
-export interface UnfilledOrderV3 {
-  /** Channel identifier for broker commission reconciliation */
-  channelCode?: string;
-  orderId: string;
-  clientOid: string;
-  category: string;
-  symbol: string;
-  orderType: string;
-  side: string;
-  price: string;
-  qty: string;
-  amount: string;
-  cumExecQty: string;
-  cumExecValue: string;
-  avgPrice: string;
-  timeInForce: string;
-  orderStatus: string;
-  posSide: string;
-  holdMode: string;
-  delegateType?: string;
-  reduceOnly: string;
-  feeDetail: FeeDetailV3[];
-  stpMode?: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-/** Channel identifier for broker commission reconciliation */
-⋮----
-export interface HistoryOrderV3 {
-  /** Channel identifier for broker commission reconciliation */
-  channelCode?: string;
-  orderId: string;
-  clientOid: string;
-  category: string;
-  symbol: string;
-  orderType: string;
-  side: string;
-  price: string;
-  qty: string;
-  amount: string;
-  cumExecQty: string;
-  cumExecValue: string;
-  avgPrice: string;
-  timeInForce: string;
-  orderStatus: string;
-  posSide: string;
-  holdMode: string;
-  delegateType?: string;
-  reduceOnly: string;
-  feeDetail: FeeDetailV3[];
-  cancelReason: string;
-  execType: string;
-  stpMode?: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-/** Channel identifier for broker commission reconciliation */
-⋮----
-export interface PositionHistoryV3 {
-  positionId: string;
-  category: string;
-  symbol: string;
-  marginCoin: string;
-  holdMode: string;
-  posSide: string;
-  marginMode: string;
-  openPriceAvg: string;
-  closePriceAvg: string;
-  openTotalPos: string;
-  closeTotalPos: string;
-  cumRealisedPnl: string;
-  netProfit: string;
-  totalFunding: string;
-  openFeeTotal: string;
-  closeFeeTotal: string;
-  /** Cash dividend, USDT */
-  cashDividend?: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-/** Cash dividend, USDT */
-⋮----
-export interface CurrentPositionV3 {
-  category: string;
-  symbol: string;
-  marginCoin: string;
-  holdMode: string;
-  posSide: string;
-  marginMode: string;
-  positionBalance: string;
-  available: string;
-  frozen: string;
-  total: string;
-  leverage: string;
-  curRealisedPnl: string;
-  avgPrice: string;
-  positionStatus: string;
-  unrealisedPnl: string;
-  liquidationPrice: string;
-  mmr: string;
-  profitRate: string;
-  markPrice: string;
-  breakEvenPrice: string;
-  totalFunding: string;
-  openFeeTotal: string;
-  closeFeeTotal: string;
-  /** Cash dividend, USDT */
-  cashDividend?: string;
-  createdTime: string;
-  updatedTime: string;
-}
-⋮----
-/** Cash dividend, USDT */
-⋮----
-export interface LoanDataDebtCoinV3 {
-  coin: string;
-  debt: string;
-  interestFreeAmount: string;
-  interestRateNextHour: string;
-}
-⋮----
-export interface LoanDataV3 {
-  currentLoans: string;
-  interestPaymentTime: string;
-  debtCoinList: LoanDataDebtCoinV3[];
-}
-⋮----
-export interface ModifyOrderResponseV3 {
-  orderId: string;
-  clientOid: string;
-}
-⋮----
-export interface PlaceBatchOrdersResponseV3 {
-  orderId: string;
-  clientOid: string;
-  code?: string;
-  msg?: string;
-}
-⋮----
-export interface PlaceOrderResponseV3 {
-  orderId: string;
-  clientOid: string;
-}
-⋮----
-export interface PositionAdlRankV3 {
-  symbol: string;
-  marginCoin: string;
-  adlRank: string;
-  holdSide: 'long' | 'short';
-}
 
 ================
 File: src/types/response/v3/public.ts
@@ -17961,6 +17676,291 @@ export interface FuturesAccountLongShortV3 {
   shortAccountRatio: string;
   longShortAccountRatio: string;
   ts: string;
+}
+
+================
+File: src/types/response/v3/trade.ts
+================
+export interface BatchModifyOrderResponseV3 {
+  orderId: string;
+  clientOid: string;
+}
+⋮----
+export interface CancelAllOrdersResponseV3 {
+  list: {
+    orderId: string;
+    clientOid: string;
+    code: string;
+    msg: string;
+  }[];
+}
+⋮----
+export interface CancelBatchOrdersResponseV3 {
+  orderId: string;
+  clientOid: string;
+  code?: string;
+  msg?: string;
+}
+⋮----
+export interface CloseAllPositionsResponseV3 {
+  list: {
+    orderId: string;
+    clientOid: string;
+    code: string;
+    msg: string;
+  }[];
+}
+⋮----
+export interface CancelOrderResponseV3 {
+  orderId: string;
+  clientOid: string;
+}
+⋮----
+export interface GetMaxOpenAvailableResponseV3 {
+  available: string;
+  maxOpen: string;
+  buyOpenCost: string;
+  sellOpenCost: string;
+  maxBuyOpen: string;
+  maxSellOpen: string;
+  maxBuyAvailable?: string;
+  maxSellAvailable?: string;
+}
+⋮----
+export interface FeeDetailV3 {
+  feeCoin: string;
+  fee: string;
+}
+⋮----
+export interface OrderInfoV3 {
+  orderId: string;
+  clientOid: string;
+  category: string;
+  symbol: string;
+  orderType: string;
+  side: string;
+  price: string;
+  qty: string;
+  amount: string;
+  cumExecQty: string;
+  cumExecValue: string;
+  avgPrice: string;
+  timeInForce: string;
+  /**
+   * rToken routing returned on order details / WS order channel.
+   * internal_market = on-exchange only; lit_market = broker only;
+   * default = internal first then broker (former lit_market meaning, since 5 Nov 2026).
+   */
+  venue?: 'internal_market' | 'lit_market' | 'default' | string;
+  /** rToken time in force. gtd = current session, gtc = 90 days. */
+  rTokenTimeInForce?: 'gtd' | 'gtc' | string;
+  orderStatus: string;
+  posSide: string;
+  holdMode: string;
+  delegateType?: string;
+  reduceOnly: string;
+  feeDetail: FeeDetailV3[];
+  cancelReason: string;
+  execType: string;
+  stpMode?: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+/**
+   * rToken routing returned on order details / WS order channel.
+   * internal_market = on-exchange only; lit_market = broker only;
+   * default = internal first then broker (former lit_market meaning, since 5 Nov 2026).
+   */
+⋮----
+/** rToken time in force. gtd = current session, gtc = 90 days. */
+⋮----
+export type FillCategoryV3 =
+  | 'spot'
+  | 'margin'
+  | 'usdt-futures'
+  | 'coin-futures'
+  | 'usdc-futures'
+  | 'SPOT'
+  | 'MARGIN'
+  | 'USDT-FUTURES'
+  | 'COIN-FUTURES'
+  | 'USDC-FUTURES';
+⋮----
+export interface FillV3 {
+  execId: string;
+  orderId: string;
+  category: FillCategoryV3;
+  symbol: string;
+  orderType: string;
+  side: string;
+  execPrice: string;
+  execQty: string;
+  execValue: string;
+  tradeScope: string;
+  /** Empty for fills outside Reality (rToken) trading */
+  execVenue?: 'internal_market' | 'lit_market' | '';
+  feeDetail: FeeDetailV3[];
+  execPnl?: string;
+  tradeSide?: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+/** Empty for fills outside Reality (rToken) trading */
+⋮----
+export interface UnfilledOrderV3 {
+  /** Channel identifier for broker commission reconciliation */
+  channelCode?: string;
+  orderId: string;
+  clientOid: string;
+  category: string;
+  symbol: string;
+  orderType: string;
+  side: string;
+  price: string;
+  qty: string;
+  amount: string;
+  cumExecQty: string;
+  cumExecValue: string;
+  avgPrice: string;
+  timeInForce: string;
+  orderStatus: string;
+  posSide: string;
+  holdMode: string;
+  delegateType?: string;
+  reduceOnly: string;
+  feeDetail: FeeDetailV3[];
+  stpMode?: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+/** Channel identifier for broker commission reconciliation */
+⋮----
+export interface HistoryOrderV3 {
+  /** Channel identifier for broker commission reconciliation */
+  channelCode?: string;
+  orderId: string;
+  clientOid: string;
+  category: string;
+  symbol: string;
+  orderType: string;
+  side: string;
+  price: string;
+  qty: string;
+  amount: string;
+  cumExecQty: string;
+  cumExecValue: string;
+  avgPrice: string;
+  timeInForce: string;
+  orderStatus: string;
+  posSide: string;
+  holdMode: string;
+  delegateType?: string;
+  reduceOnly: string;
+  feeDetail: FeeDetailV3[];
+  cancelReason: string;
+  execType: string;
+  stpMode?: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+/** Channel identifier for broker commission reconciliation */
+⋮----
+export interface PositionHistoryV3 {
+  positionId: string;
+  category: string;
+  symbol: string;
+  marginCoin: string;
+  holdMode: string;
+  posSide: string;
+  marginMode: string;
+  openPriceAvg: string;
+  closePriceAvg: string;
+  openTotalPos: string;
+  closeTotalPos: string;
+  cumRealisedPnl: string;
+  netProfit: string;
+  totalFunding: string;
+  openFeeTotal: string;
+  closeFeeTotal: string;
+  /** Cash dividend, USDT */
+  cashDividend?: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+/** Cash dividend, USDT */
+⋮----
+export interface CurrentPositionV3 {
+  category: string;
+  symbol: string;
+  marginCoin: string;
+  holdMode: string;
+  posSide: string;
+  marginMode: string;
+  positionBalance: string;
+  available: string;
+  frozen: string;
+  total: string;
+  leverage: string;
+  curRealisedPnl: string;
+  avgPrice: string;
+  positionStatus: string;
+  unrealisedPnl: string;
+  liquidationPrice: string;
+  mmr: string;
+  profitRate: string;
+  markPrice: string;
+  breakEvenPrice: string;
+  totalFunding: string;
+  openFeeTotal: string;
+  closeFeeTotal: string;
+  /** Cash dividend, USDT */
+  cashDividend?: string;
+  createdTime: string;
+  updatedTime: string;
+}
+⋮----
+/** Cash dividend, USDT */
+⋮----
+export interface LoanDataDebtCoinV3 {
+  coin: string;
+  debt: string;
+  interestFreeAmount: string;
+  interestRateNextHour: string;
+}
+⋮----
+export interface LoanDataV3 {
+  currentLoans: string;
+  interestPaymentTime: string;
+  debtCoinList: LoanDataDebtCoinV3[];
+}
+⋮----
+export interface ModifyOrderResponseV3 {
+  orderId: string;
+  clientOid: string;
+}
+⋮----
+export interface PlaceBatchOrdersResponseV3 {
+  orderId: string;
+  clientOid: string;
+  code?: string;
+  msg?: string;
+}
+⋮----
+export interface PlaceOrderResponseV3 {
+  orderId: string;
+  clientOid: string;
+}
+⋮----
+export interface PositionAdlRankV3 {
+  symbol: string;
+  marginCoin: string;
+  adlRank: string;
+  holdSide: 'long' | 'short';
 }
 
 ================
