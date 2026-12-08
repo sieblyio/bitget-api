@@ -221,10 +221,10 @@ export interface RestClientOptions {
   customSignMessageFn?: (message: string, secret: string) => Promise<string>;
 
   /**
-   * Optional fetch-compatible REST transport. Default: unset (axios).
-   * Set customFetchFn to native fetch or a wrapper, e.g. for a Cloudflare Workers service binding.
-   * Axios-only network options, adapters, agents and interceptors are ignored,
-   * except timeout, which uses AbortSignal.timeout() when supported.
+   * Set customFetchFn to use native fetch or a fetch-compatible wrapper instead of axios
+   * (e.g. a Workers fetcher adding an AbortSignal or cache: 'no-store'). Default: axios.
+   * Axios-only settings (networkOptions, adapters, agents, interceptors) are ignored,
+   * except timeout, which uses AbortSignal.timeout() when available.
    */
   customFetchFn?: (
     url: string,
