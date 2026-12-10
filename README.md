@@ -81,6 +81,7 @@ Take a look at our dedicated [Bitget API quickstart guides for major frameworks 
     - [Next.js and server-side requests](#nextjs-and-server-side-requests)
     - [React Native and Expo](#react-native-and-expo)
     - [Standalone Webpack bundle](#standalone-webpack-bundle)
+- [Edge runtimes / native fetch (optional)](#edge-runtimes--native-fetch-optional)
 - [LLMs & AI](#use-with-llms--ai)
 - [Used By](#used-by)
 - [Contributions & Thanks](#contributions--thanks)
@@ -608,6 +609,42 @@ npm run pack
 The configuration writes `dist/bitgetapi.js` with the `bitgetapi` global name. This is a separate packaging option, not a required step for the framework guides above. Browser-specific configuration and API access restrictions still apply.
 
 For older browser integrations that require Node `crypto` and `stream` polyfills, install `crypto-browserify` and `stream-browserify` and configure your bundler to resolve those modules to the polyfills. The previous setup also supplied `window.global = window` for dependencies that expect a Node-style global. The repository's Webpack configuration disables Node `http` and `https`; it does not configure these crypto and stream polyfills automatically.
+
+## Edge runtimes / native fetch (optional)
+
+Pass `customFetchFn` to use native fetch or your own fetcher for REST requests.
+Both `RestClientV2` and `RestClientV3` support this option:
+
+```ts
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2({
+  apiKey,
+  apiSecret,
+  apiPass,
+  customFetchFn: fetch,
+});
+
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new RestClientV2({
+  apiKey,
+  apiSecret,
+  apiPass,
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+Axios remains the default. In fetch mode, axios networking options (the second
+constructor argument), adapters, agents and interceptors are ignored, except
+`timeout`, which uses `AbortSignal.timeout()` when available. A wrapper can add
+options such as `cache: 'no-store'` or its own signal. Response values and parsed
+API errors retain their usual shape; errors thrown by your fetcher are returned
+unchanged. Binary and multipart request bodies, including nested parameter
+values, require the default axios transport and are rejected before signing in
+fetch mode.
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
+The structural types `CustomFetch`, `CustomFetchRequestInit` and
+`CustomFetchResponse` are exported from the package.
 
 ## Use with LLMs & AI
 
