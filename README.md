@@ -23,7 +23,9 @@
 > [!TIP]
 > Upcoming change: As part of the [Siebly.io](https://siebly.io/) brand, this SDK is now hosted under our [Siebly.io GitHub organisation](https://github.com/sieblyio). The migration is seamless and requires no user changes.
 
-Updated & performant JavaScript & Node.js SDK for the Bitget V2 REST APIs and WebSockets:
+Updated & performant JavaScript & Node.js SDK for the Bitget V2 REST APIs and WebSockets.
+
+Take a look at our dedicated [Bitget API quickstart guides for major frameworks and JavaScript runtimes](#frameworks--quickstart-guides).
 
 - Professional, robust & performant Bitget SDK with extensive production use in live trading environments.
 - Complete integration with all Bitget APIs.
@@ -56,6 +58,7 @@ Updated & performant JavaScript & Node.js SDK for the Bitget V2 REST APIs and We
 ## Table of Contents
 
 - [Installation](#installation)
+  - [Frameworks & Quickstart Guides](#frameworks--quickstart-guides)
 - [Examples](#examples)
 - [Issues & Discussion](#issues--discussion)
 - [Related Projects](#related-projects)
@@ -73,9 +76,12 @@ Updated & performant JavaScript & Node.js SDK for the Bitget V2 REST APIs and We
   - [Customise Logging](#logging)
     - [Custom Logger](#customise-logging)
     - [Debug HTTP Requests](#debug-http-requests)
-  - [Frontend Usage](#browser-usage)
-    - [Import](#import)
-    - [Webpack](#webpack)
+  - [Browser/Frontend Usage](#browserfrontend-usage)
+    - [Vite and React](#vite-and-react)
+    - [Next.js and server-side requests](#nextjs-and-server-side-requests)
+    - [React Native and Expo](#react-native-and-expo)
+    - [Standalone Webpack bundle](#standalone-webpack-bundle)
+- [Edge runtimes / native fetch (optional)](#edge-runtimes--native-fetch-optional)
 - [LLMs & AI](#use-with-llms--ai)
 - [Used By](#used-by)
 - [Contributions & Thanks](#contributions--thanks)
@@ -83,6 +89,20 @@ Updated & performant JavaScript & Node.js SDK for the Bitget V2 REST APIs and We
 ## Installation
 
 `npm install --save bitget-api`
+
+### Frameworks & Quickstart Guides
+
+Our complete Bitget SDK supports all the major JavaScript runtimes. For maximum convenience, we've included guides to quickly get you started with the most popular runtimes. If you're not sure how to use this SDK with a runtime or framework not listed here, feel free to [open an issue on GitHub](https://github.com/sieblyio/bitget-api/issues).
+
+| Runtime                    | Details                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend (trading bots)     | Using [Node.js and JavaScript](https://sieblyio.github.io/docs/bitget/environments/node.html), [Node.js and TypeScript](https://sieblyio.github.io/docs/bitget/environments/typescript.html), [Bun](https://sieblyio.github.io/docs/bitget/environments/bun.html), or [Deno](https://sieblyio.github.io/docs/bitget/environments/deno.html). This is the recommendation for algorithmic trading systems. |
+| Frontend / Web Development | Using [React with Vite](https://sieblyio.github.io/docs/bitget/environments/react.html) or [Vite with plain JavaScript](https://sieblyio.github.io/docs/bitget/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                                |
+| Next.js App Router         | Using the [Next.js App Router](https://sieblyio.github.io/docs/bitget/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                                |
+| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://sieblyio.github.io/docs/bitget/environments/expo.html). The example guides you to display the current BTCUSDT price from Bitget and stream updates over WebSockets.                                                                                                                                                                           |
+| Cloudflare Workers         | [Cloudflare Workers](https://sieblyio.github.io/docs/bitget/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                                |
+
+Refer to [runtime setup](https://sieblyio.github.io/docs/bitget/compatibility.html) for installation commands, project configuration, and public price examples.
 
 ## Examples
 
@@ -100,9 +120,11 @@ Refer to the [examples](./examples) folder for implementation demos.
 
 Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
-- Visit our website: [https://Siebly.io](https://siebly.io/)
-- Try our REST API & WebSocket SDKs published on npmjs:
+- Visit our website: [Siebly JavaScript SDKs for Crypto Exchange APIs](https://siebly.io/)
+- Visit our rich technical documentation: [Documentation for Siebly JavaScript SDKs](https://sieblyio.github.io/docs)
+- Try our REST API & WebSocket SDKs published on npmjs & open-sourced on GitHub:
   - [Bybit JavaScript SDK: bybit-api](https://www.npmjs.com/package/bybit-api)
+  - [Hyperliquid JavaScript SDK: @siebly/hyperliquid-api](https://www.npmjs.com/package/@siebly/hyperliquid-api)
   - [Kraken JavaScript SDK: @siebly/kraken-api](https://www.npmjs.com/package/@siebly/kraken-api)
   - [OKX JavaScript SDK: okx-api](https://www.npmjs.com/package/okx-api)
   - [Binance JavaScript SDK: binance](https://www.npmjs.com/package/binance)
@@ -120,9 +142,11 @@ Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
 ## Documentation
 
+The [Bitget SDK documentation](https://sieblyio.github.io/docs/bitget/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
+
 Most methods accept JS objects. These can be populated using parameters specified by Bitget's API documentation, or check the type definition in each class within this repository (see table below for convenient links to each class).
 
-- Bitget API Documentation
+- Bitget exchange API reference
   - [V3/UTA API Documentation](https://www.bitget.com/api-doc/uta/intro) (Latest - Unified Trading Account)
   - [V2 API Documentation](https://www.bitget.com/api-doc/common/intro)
 - [REST Endpoint Function List](./docs/endpointFunctionList.md)
@@ -552,45 +576,75 @@ const ws = new WebsocketClientV2(
 
 In rare situations, you may want to see the raw HTTP requets being built as well as the API response. These can be enabled by setting the `BITGETTRACE` env var to `true`.
 
-## Browser Usage
+## Browser/Frontend Usage
 
-### Import
+The npm package includes ES module and CommonJS builds. You do not need to build the SDK's standalone Webpack bundle to use it in a frontend project. Choose the setup for your application below.
 
-This is the "modern" way, allowing the package to be directly imported into frontend projects with full typescript support.
+### Vite and React
 
-1. Install these dependencies
-   ```sh
-   npm install crypto-browserify stream-browserify
-   ```
-2. Add this to your `tsconfig.json`
-   ```json
-   {
-     "compilerOptions": {
-       "paths": {
-         "crypto": [
-           "./node_modules/crypto-browserify"
-         ],
-         "stream": [
-           "./node_modules/stream-browserify"
-         ]
-   }
-   ```
-3. Declare this in the global context of your application (ex: in polyfills for angular)
-   ```js
-   (window as any).global = window;
-   ```
+Use the [Vite guide](https://sieblyio.github.io/docs/bitget/environments/vite.html) or [React guide](https://sieblyio.github.io/docs/bitget/environments/react.html) for a complete public market-data project that imports `bitget-api` from npm.
 
-### Webpack
+Keep the supplied bundler configuration with the example: it provides EventEmitter and replaces the SDK's Node-only HTTPS Agent with a browser guard. Browsers manage connections, so omit `keepAlive`. These browser examples use public Bitget market data. Keep private keys and API credentials in a secure server-side environment and make authenticated calls there.
 
-This is the "old" way of using this package on webpages. This will build a minified js bundle that can be pulled in using a script tag on a website.
+Browser REST requests also depend on Bitget's CORS policy. If a request is blocked, call the SDK through your application's server route instead. A development proxy does not solve CORS for a deployed application.
 
-Build a bundle using webpack:
+### Next.js and server-side requests
 
-- `npm install`
-- `npm build`
-- `npm pack`
+The [Next.js guide](https://sieblyio.github.io/docs/bitget/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
 
-The bundle can be found in `dist/`. Altough usage should be largely consistent, smaller differences will exist. Documentation is still TODO - contributions welcome.
+### React Native and Expo
+
+Follow the [Expo guide](https://sieblyio.github.io/docs/bitget/environments/expo.html) for its Metro configuration and required polyfills, including `events`, `buffer`, `https-browserify`, `stream-http` and `url`. Browser bundler configuration is not interchangeable with Metro configuration. The example uses public Bitget market data; keep authenticated operations on your server.
+
+### Standalone Webpack bundle
+
+If you need a standalone UMD bundle rather than npm imports in your application, the SDK repository includes a [Webpack configuration](./webpack/webpack.config.cjs). From a checkout of this repository:
+
+```sh
+npm install
+npm run build
+npm run pack
+```
+
+The configuration writes `dist/bitgetapi.js` with the `bitgetapi` global name. This is a separate packaging option, not a required step for the framework guides above. Browser-specific configuration and API access restrictions still apply.
+
+For older browser integrations that require Node `crypto` and `stream` polyfills, install `crypto-browserify` and `stream-browserify` and configure your bundler to resolve those modules to the polyfills. The previous setup also supplied `window.global = window` for dependencies that expect a Node-style global. The repository's Webpack configuration disables Node `http` and `https`; it does not configure these crypto and stream polyfills automatically.
+
+## Edge runtimes / native fetch (optional)
+
+Pass `customFetchFn` to use native fetch or your own fetcher for REST requests.
+Both `RestClientV2` and `RestClientV3` support this option:
+
+```ts
+import { RestClientV2 } from 'bitget-api';
+
+const client = new RestClientV2({
+  apiKey,
+  apiSecret,
+  apiPass,
+  customFetchFn: fetch,
+});
+
+// Cloudflare Workers with a service binding / egress fetcher:
+const workerClient = new RestClientV2({
+  apiKey,
+  apiSecret,
+  apiPass,
+  customFetchFn: (url, init) => env.MY_FETCHER.fetch(url, init),
+});
+```
+
+Axios remains the default. In fetch mode, axios networking options (the second
+constructor argument), adapters, agents and interceptors are ignored, except
+`timeout`, which uses `AbortSignal.timeout()` when available. A wrapper can add
+options such as `cache: 'no-store'` or its own signal. Response values and parsed
+API errors retain their usual shape; errors thrown by your fetcher are returned
+unchanged. Binary and multipart request bodies, including nested parameter
+values, require the default axios transport and are rejected before signing in
+fetch mode.
+Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
+The structural types `CustomFetch`, `CustomFetchRequestInit` and
+`CustomFetchResponse` are exported from the package.
 
 ## Use with LLMs & AI
 
@@ -622,6 +676,7 @@ Have my projects helped you? Share the love, there are many ways you can show yo
   - Binance (receive a 20% fee discount!): https://accounts.binance.com/register?ref=OKFFGIJJ
   - HyperLiquid (receive a 4% fee discount!): https://app.hyperliquid.xyz/join/SIEBLY
   - Gate: https://www.gate.io/signup/NODESDKS?ref_type=103
+  - Kucoin (receive a 10% fee discount!): https://www.kucoin.com/r/broker/SIEBLYSDK <!--  OR https://www.kucoin.com/r/rf/CXEEUWJ3 -->
 
 <!---
 old ones:
