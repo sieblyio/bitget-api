@@ -258,6 +258,9 @@ export interface PlaceOrderResponseV3 {
 export interface PositionAdlRankV3 {
   symbol: string;
   marginCoin: string;
+  /** ADL rank by headcount. */
   adlRank: string;
+  /** ADL rank by position size, from 0.0001 to 1. */
+  adlPositionRank: string;
   holdSide: 'long' | 'short';
 }

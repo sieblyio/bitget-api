@@ -72,7 +72,10 @@ export interface GetMaxOpenAvailableRequestV3 {
   side: 'buy' | 'sell';
   price?: string;
   size?: string;
-  /** Spot only. Default: no */
+  /**
+   * Auto-borrow is available only in the `MARGIN` category. Defaults to `no`.
+   * From 24 Dec 2026, Bitget UTA rejects `category=SPOT` with `autoBorrow=yes`.
+   */
   autoBorrow?: 'yes' | 'no';
   /**
    * crossed (default) or isolated.
@@ -269,7 +272,12 @@ export interface PlaceOrderRequestV3 {
   slOrderType?: 'limit' | 'market';
   tpLimitPrice?: string;
   slLimitPrice?: string;
-  /** Spot only. Default: no */
+  /**
+   * Auto-borrow is available only in the `MARGIN` category. Defaults to `no`.
+   * From 24 Dec 2026, Bitget UTA rejects `category=SPOT` with `autoBorrow=yes`.
+   * Use `MARGIN` when placing, querying, or canceling auto-borrow orders, and
+   * for order history and the WebSocket order channel.
+   */
   autoBorrow?: 'yes' | 'no';
   /** Limit orders only. no rejects a price outside the band (default). yes clamps it */
   pxAmendType?: 'yes' | 'no';
