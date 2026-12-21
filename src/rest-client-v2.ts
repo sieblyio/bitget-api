@@ -413,7 +413,7 @@ import { assertMarginType } from './util/type-guards.js';
  * REST API client for all V2 endpoints
  */
 export class RestClientV2 extends BaseRestClient {
-  getClientType() {
+  getClientType(): typeof REST_CLIENT_TYPE_ENUM.v2 {
     return REST_CLIENT_TYPE_ENUM.v2;
   }
 

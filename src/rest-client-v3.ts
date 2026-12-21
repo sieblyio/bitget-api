@@ -625,7 +625,7 @@ import { REST_CLIENT_TYPE_ENUM } from './util/requestUtils.js';
  * REST API client for all V3 endpoints
  */
 export class RestClientV3 extends BaseRestClient {
-  getClientType() {
+  getClientType(): typeof REST_CLIENT_TYPE_ENUM.v3 {
     return REST_CLIENT_TYPE_ENUM.v3;
   }
 

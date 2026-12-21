@@ -102,7 +102,7 @@ export class WebsocketClientV2 extends BaseWebsocketClient<
     instType: BitgetInstTypeV2,
     topic: WsTopicV2,
     coin: string = 'default',
-  ) {
+  ): Promise<unknown> {
     const subRequest = this.getSubRequest(instType, topic, coin);
     const isPrivateTopic = isPrivateChannel(topic);
     const wsKey = isPrivateTopic ? WS_KEY_MAP.v2Private : WS_KEY_MAP.v2Public;
@@ -120,7 +120,7 @@ export class WebsocketClientV2 extends BaseWebsocketClient<
     instType: BitgetInstTypeV2,
     topic: WsTopicV2,
     coin: string = 'default',
-  ) {
+  ): Promise<unknown> {
     const subRequest = this.getSubRequest(instType, topic, coin);
 
     const isPrivateTopic = isPrivateChannel(topic);
@@ -163,7 +163,7 @@ export class WebsocketClientV2 extends BaseWebsocketClient<
       | (WsTopicRequest<WsTopicV2 | string> | WsTopicV2)
       | (WsTopicRequest<WsTopicV2 | string> | WsTopicV2)[],
     wsKey: WsKey,
-  ) {
+  ): Promise<unknown> {
     const topicRequests = Array.isArray(requests) ? requests : [requests];
     const normalisedTopicRequests = getNormalisedTopicRequests(topicRequests);
 
