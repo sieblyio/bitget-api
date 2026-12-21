@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { DefaultLogger, WebsocketClientLegacyV1 } from '../src/index.js';
+import type { EventEmitter } from 'node:events';
+
+import type { DefaultLogger } from '../src/index.js';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function getSilentLogger(_logHint?: string): DefaultLogger {
@@ -25,9 +27,11 @@ type WsClientEvent =
   | 'reconnected'
   | 'response';
 
+type WsEventSource = Pick<EventEmitter, 'on' | 'removeListener'>;
+
 /** Resolves a promise if an event is seen before a timeout (defaults to 4.5 seconds) */
 export function waitForSocketEvent(
-  wsClient: WebsocketClientLegacyV1,
+  wsClient: WsEventSource,
   event: WsClientEvent,
   timeoutMs: number = 10 * 1000,
 ) {
@@ -74,7 +78,7 @@ export function waitForSocketEvent(
   });
 }
 
-export function listenToSocketEvents(wsClient: WebsocketClientLegacyV1) {
+export function listenToSocketEvents(wsClient: WsEventSource) {
   const retVal: Record<
     'update' | 'open' | 'response' | 'close' | 'error',
     typeof jest.fn
@@ -104,7 +108,7 @@ export function listenToSocketEvents(wsClient: WebsocketClientLegacyV1) {
   };
 }
 
-export function logAllEvents(wsClient: WebsocketClientLegacyV1) {
+export function logAllEvents(wsClient: WsEventSource) {
   wsClient.on('update', (_data) => {
     // console.log('wsUpdate: ', JSON.stringify(data, null, 2));
   });
