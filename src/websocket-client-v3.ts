@@ -98,7 +98,7 @@ export class WebsocketClientV3 extends BaseWebsocketClient<
       | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)
       | (WsTopicRequest<WsTopicV3, TWSPayload> | WsTopicV3)[],
     wsKey: WsKey,
-  ) {
+  ): Promise<unknown> {
     const topicRequests = Array.isArray(requests) ? requests : [requests];
     const normalisedTopicRequests = getNormalisedTopicRequests(topicRequests);
 

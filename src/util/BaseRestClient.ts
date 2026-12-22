@@ -190,23 +190,23 @@ export default abstract class BaseRestClient {
     }
   }
 
-  get(endpoint: string, params?: any) {
+  get(endpoint: string, params?: any): Promise<any> {
     return this._call('GET', endpoint, params, true);
   }
 
-  getPrivate(endpoint: string, params?: any) {
+  getPrivate(endpoint: string, params?: any): Promise<any> {
     return this._call('GET', endpoint, params, false);
   }
 
-  post(endpoint: string, params?: any) {
+  post(endpoint: string, params?: any): Promise<any> {
     return this._call('POST', endpoint, params, true);
   }
 
-  postPrivate(endpoint: string, params?: any) {
+  postPrivate(endpoint: string, params?: any): Promise<any> {
     return this._call('POST', endpoint, params, false);
   }
 
-  deletePrivate(endpoint: string, params?: any) {
+  deletePrivate(endpoint: string, params?: any): Promise<any> {
     return this._call('DELETE', endpoint, params, false);
   }
 

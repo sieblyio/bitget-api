@@ -96,13 +96,13 @@ Our complete Bitget SDK supports all the major JavaScript runtimes. For maximum 
 
 | Runtime                    | Details                                                                                                                                                                                                                                                                                                                                                                                                  |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend (trading bots)     | Using [Node.js and JavaScript](https://sieblyio.github.io/docs/bitget/environments/node.html), [Node.js and TypeScript](https://sieblyio.github.io/docs/bitget/environments/typescript.html), [Bun](https://sieblyio.github.io/docs/bitget/environments/bun.html), or [Deno](https://sieblyio.github.io/docs/bitget/environments/deno.html). This is the recommendation for algorithmic trading systems. |
-| Frontend / Web Development | Using [React with Vite](https://sieblyio.github.io/docs/bitget/environments/react.html) or [Vite with plain JavaScript](https://sieblyio.github.io/docs/bitget/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                                |
-| Next.js App Router         | Using the [Next.js App Router](https://sieblyio.github.io/docs/bitget/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                                |
-| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://sieblyio.github.io/docs/bitget/environments/expo.html). The example guides you to display the current BTCUSDT price from Bitget and stream updates over WebSockets.                                                                                                                                                                           |
-| Cloudflare Workers         | [Cloudflare Workers](https://sieblyio.github.io/docs/bitget/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                                |
+| Backend (trading bots)     | Using [Node.js and JavaScript](https://docs.siebly.com/bitget/environments/node.html), [Node.js and TypeScript](https://docs.siebly.com/bitget/environments/typescript.html), [Bun](https://docs.siebly.com/bitget/environments/bun.html), or [Deno](https://docs.siebly.com/bitget/environments/deno.html). This is the recommendation for algorithmic trading systems. |
+| Frontend / Web Development | Using [React with Vite](https://docs.siebly.com/bitget/environments/react.html) or [Vite with plain JavaScript](https://docs.siebly.com/bitget/environments/vite.html). Display REST and WebSocket prices in the browser.                                                                                                                                                                |
+| Next.js App Router         | Using the [Next.js App Router](https://docs.siebly.com/bitget/environments/next.html) to serve the price from a Route Handler running on Node.js.                                                                                                                                                                                                                                                |
+| Mobile (iOS & Android)     | Using [React Native with Expo for iOS and Android](https://docs.siebly.com/bitget/environments/expo.html). The example guides you to display the current BTCUSDT price from Bitget and stream updates over WebSockets.                                                                                                                                                                           |
+| Cloudflare Workers         | [Cloudflare Workers](https://docs.siebly.com/bitget/environments/cloudflare-workers.html). Return a public price from a Worker, with a separate example for authenticated orders.                                                                                                                                                                                                                |
 
-Refer to [runtime setup](https://sieblyio.github.io/docs/bitget/compatibility.html) for installation commands, project configuration, and public price examples.
+Refer to [runtime setup](https://docs.siebly.com/bitget/compatibility.html) for installation commands, project configuration, and public price examples.
 
 ## Examples
 
@@ -142,7 +142,7 @@ Check out our JavaScript/TypeScript/Node.js SDKs & Projects:
 
 ## Documentation
 
-The [Bitget SDK documentation](https://sieblyio.github.io/docs/bitget/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
+The [Bitget SDK documentation](https://docs.siebly.com/bitget/) covers installation, client setup, public market data, authenticated trading, and WebSocket subscriptions.
 
 Most methods accept JS objects. These can be populated using parameters specified by Bitget's API documentation, or check the type definition in each class within this repository (see table below for convenient links to each class).
 
@@ -582,7 +582,7 @@ The npm package includes ES module and CommonJS builds. You do not need to build
 
 ### Vite and React
 
-Use the [Vite guide](https://sieblyio.github.io/docs/bitget/environments/vite.html) or [React guide](https://sieblyio.github.io/docs/bitget/environments/react.html) for a complete public market-data project that imports `bitget-api` from npm.
+Use the [Vite guide](https://docs.siebly.com/bitget/environments/vite.html) or [React guide](https://docs.siebly.com/bitget/environments/react.html) for a complete public market-data project that imports `bitget-api` from npm.
 
 Keep the supplied bundler configuration with the example: it provides EventEmitter and replaces the SDK's Node-only HTTPS Agent with a browser guard. Browsers manage connections, so omit `keepAlive`. These browser examples use public Bitget market data. Keep private keys and API credentials in a secure server-side environment and make authenticated calls there.
 
@@ -590,11 +590,11 @@ Browser REST requests also depend on Bitget's CORS policy. If a request is block
 
 ### Next.js and server-side requests
 
-The [Next.js guide](https://sieblyio.github.io/docs/bitget/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
+The [Next.js guide](https://docs.siebly.com/bitget/environments/next.html) runs the SDK in a Node.js Route Handler and returns the result to the frontend. Use this pattern when requests need credentials or cannot be made directly from the browser.
 
 ### React Native and Expo
 
-Follow the [Expo guide](https://sieblyio.github.io/docs/bitget/environments/expo.html) for its Metro configuration and required polyfills, including `events`, `buffer`, `https-browserify`, `stream-http` and `url`. Browser bundler configuration is not interchangeable with Metro configuration. The example uses public Bitget market data; keep authenticated operations on your server.
+Follow the [Expo guide](https://docs.siebly.com/bitget/environments/expo.html) for its Metro configuration and required polyfills, including `events`, `buffer`, `https-browserify`, `stream-http` and `url`. Browser bundler configuration is not interchangeable with Metro configuration. The example uses public Bitget market data; keep authenticated operations on your server.
 
 ### Standalone Webpack bundle
 
