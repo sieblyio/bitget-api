@@ -617,7 +617,7 @@ import {
   PositionHistoryV3,
   UnfilledOrderV3,
 } from './types/response/v3/trade.js';
-import { APIResponse } from './types/shared.js';
+import { APIResponse, RestClientType } from './types/shared.js';
 import BaseRestClient from './util/BaseRestClient.js';
 import { REST_CLIENT_TYPE_ENUM } from './util/requestUtils.js';
 
@@ -625,7 +625,7 @@ import { REST_CLIENT_TYPE_ENUM } from './util/requestUtils.js';
  * REST API client for all V3 endpoints
  */
 export class RestClientV3 extends BaseRestClient {
-  getClientType(): typeof REST_CLIENT_TYPE_ENUM.v3 {
+  getClientType(): RestClientType {
     return REST_CLIENT_TYPE_ENUM.v3;
   }
 
