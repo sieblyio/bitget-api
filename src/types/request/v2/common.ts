@@ -11,6 +11,10 @@ export interface GetAnnouncementsRequestV2 {
   startTime?: string;
   endTime?: string;
   language: string;
+  /** Pass the cursor from the previous response. */
+  cursor?: string;
+  /** Default 10. Maximum 10. */
+  limit?: string;
 }
 
 /**

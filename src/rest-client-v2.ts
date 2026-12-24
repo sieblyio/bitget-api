@@ -505,9 +505,12 @@ export class RestClientV2 extends BaseRestClient {
    *
    */
 
-  getAnnouncements(
-    params?: GetAnnouncementsRequestV2,
-  ): Promise<APIResponse<AnnouncementV2[]>> {
+  getAnnouncements(params?: GetAnnouncementsRequestV2): Promise<
+    APIResponse<{
+      list: AnnouncementV2[];
+      cursor: string;
+    }>
+  > {
     return this.get('/api/v2/public/annoucements', params);
   }
 

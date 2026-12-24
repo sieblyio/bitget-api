@@ -1296,7 +1296,15 @@ export interface GetAnnouncementsRequestV2 {
   startTime?: string;
   endTime?: string;
   language: string;
+  /** Pass the cursor from the previous response. */
+  cursor?: string;
+  /** Default 10. Maximum 10. */
+  limit?: string;
 }
+⋮----
+/** Pass the cursor from the previous response. */
+⋮----
+/** Default 10. Maximum 10. */
 ⋮----
 /**
  *
@@ -2636,11 +2644,16 @@ File: src/types/response/v2/common.ts
 export interface AnnouncementV2 {
   annId: string;
   annTitle: string;
+  /** @deprecated */
   annDesc: string;
-  cTime: string;
+  annType: string;
+  annSubType: string;
+  createdTime: string;
   language: string;
   annUrl: string;
 }
+⋮----
+/** @deprecated */
 ⋮----
 /**
  *
@@ -14256,9 +14269,12 @@ async fetchServerTime(): Promise<number>
    *
    */
 ⋮----
-getAnnouncements(
-    params?: GetAnnouncementsRequestV2,
-  ): Promise<APIResponse<AnnouncementV2[]>>
+getAnnouncements(params?: GetAnnouncementsRequestV2): Promise<
+    APIResponse<{
+      list: AnnouncementV2[];
+      cursor: string;
+    }>
+  >
 ⋮----
 /**
    *
@@ -17097,23 +17113,13 @@ export interface InterestRateHistoryV3 {
 export interface AnnouncementV3 {
   annId: string;
   annTitle: string;
+  annDesc: string;
+  annType: string;
+  annSubType: string;
+  createdTime: string;
   language: string;
   annUrl: string;
-  annType: string;
-  annSubType?: string;
-  /** Documented release time. The live payload uses cTime instead. */
-  createdTime?: string;
-  /** Observed live. Unix ms. Docs call this createdTime. */
-  cTime?: string;
-  /** Observed live. Not in the docs example. */
-  annDesc?: string;
 }
-⋮----
-/** Documented release time. The live payload uses cTime instead. */
-⋮----
-/** Observed live. Unix ms. Docs call this createdTime. */
-⋮----
-/** Observed live. Not in the docs example. */
 ⋮----
 export interface MarketCoinChainV3 {
   chain: string;
@@ -21675,11 +21681,14 @@ getServerTime(): Promise<
 /**
    * Get Announcements
    * Bitget spells the path annoucements.
-   * Live rows use cTime. Docs call that field createdTime.
+   * Pass data.cursor to request the next page.
    */
-getAnnouncements(
-    params: GetAnnouncementsRequestV3,
-  ): Promise<APIResponse<AnnouncementV3[]>>
+getAnnouncements(params: GetAnnouncementsRequestV3): Promise<
+    APIResponse<{
+      list: AnnouncementV3[];
+      cursor: string;
+    }>
+  >
 ⋮----
 /**
    *

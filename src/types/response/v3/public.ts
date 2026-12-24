@@ -119,16 +119,12 @@ export interface InterestRateHistoryV3 {
 export interface AnnouncementV3 {
   annId: string;
   annTitle: string;
+  annDesc: string;
+  annType: string;
+  annSubType: string;
+  createdTime: string;
   language: string;
   annUrl: string;
-  annType: string;
-  annSubType?: string;
-  /** Documented release time. The live payload uses cTime instead. */
-  createdTime?: string;
-  /** Observed live. Unix ms. Docs call this createdTime. */
-  cTime?: string;
-  /** Observed live. Not in the docs example. */
-  annDesc?: string;
 }
 
 export interface MarketCoinChainV3 {

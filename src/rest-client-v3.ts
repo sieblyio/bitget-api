@@ -721,11 +721,14 @@ export class RestClientV3 extends BaseRestClient {
   /**
    * Get Announcements
    * Bitget spells the path annoucements.
-   * Live rows use cTime. Docs call that field createdTime.
+   * Pass data.cursor to request the next page.
    */
-  getAnnouncements(
-    params: GetAnnouncementsRequestV3,
-  ): Promise<APIResponse<AnnouncementV3[]>> {
+  getAnnouncements(params: GetAnnouncementsRequestV3): Promise<
+    APIResponse<{
+      list: AnnouncementV3[];
+      cursor: string;
+    }>
+  > {
     return this.get('/api/v3/public/annoucements', params);
   }
 

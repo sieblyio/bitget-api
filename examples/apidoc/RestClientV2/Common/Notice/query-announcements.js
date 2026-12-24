@@ -6,8 +6,9 @@ const client = new RestClientV2();
 
 client
   .getAnnouncements({ language: 'en_US' })
-  .then((response) => {
-    console.log(response);
+  .then(({ data }) => {
+    console.log(data.list);
+    console.log('Next cursor', data.cursor);
   })
   .catch((error) => {
     console.error(error);
