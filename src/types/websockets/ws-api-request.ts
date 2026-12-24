@@ -23,7 +23,10 @@ export interface WSAPIPlaceOrderRequestV3 {
   slLimitPrice?: string;
   /** Order TTL in ms [10, 60000]. Sets the envelope requestTime to String(Date.now()) unless overridden via requestFlags.requestTime */
   receiveWindow?: string;
-  /** Spot only. Default: no */
+  /**
+   * Auto-borrow is available only in the `MARGIN` category. Defaults to `no`.
+   * From 24 Dec 2026, Bitget UTA rejects `category=SPOT` with `autoBorrow=yes`.
+   */
   autoBorrow?: 'yes' | 'no';
   /** Limit orders only. no rejects a price outside the band (default). yes clamps it */
   pxAmendType?: 'yes' | 'no';

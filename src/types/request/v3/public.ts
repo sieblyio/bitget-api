@@ -161,7 +161,10 @@ export type AnnouncementTypeV3 =
   | 'security'
   | 'api_trading'
   | 'maintenance_system_updates'
-  | 'symbol_delisting';
+  | 'symbol_delisting'
+  | 'trading_competitions_promotions'
+  | 'institutional_services'
+  | 'fiat';
 
 export interface GetAnnouncementsRequestV3 {
   /** zh_CN or en_US. Unsupported languages fall back to English. */

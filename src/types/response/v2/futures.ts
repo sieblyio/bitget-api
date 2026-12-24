@@ -320,8 +320,12 @@ export interface FuturesPositionV2 {
 export interface FuturesPositionAdlRankV2 {
   symbol: string;
   marginCoin: string;
+  /** ADL rank by headcount. */
   adlRank: string;
+  /** ADL rank by headcount. */
   rank: string;
+  /** ADL rank by position size, from 0.0001 to 1. */
+  adlPositionRank: string;
   holdSide: string;
 }
 
