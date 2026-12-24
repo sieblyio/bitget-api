@@ -93,16 +93,19 @@ describe('Bitget Public REST API V3 Endpoints', () => {
       );
     });
 
-    it('should return announcements', async () => {
+    it('should return announcements and a pagination cursor', async () => {
       const res = await api.getAnnouncements({
         language: 'en_US',
         limit: '1',
       });
       expect(res).toMatchObject(sucessEmptyResponseObject());
-      expect(res.data[0].annId).toEqual(expect.any(String));
-      expect(res.data[0].cTime ?? res.data[0].createdTime).toEqual(
-        expect.any(String),
-      );
+      expect(res.data.list).toHaveLength(1);
+      expect(res.data.list[0]).toMatchObject({
+        annId: expect.any(String),
+        annDesc: expect.any(String),
+        createdTime: expect.any(String),
+      });
+      expect(res.data.cursor).toBe(res.data.list[0].annId);
     });
 
     it('should return coin info', async () => {

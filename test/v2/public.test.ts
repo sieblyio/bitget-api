@@ -15,6 +15,22 @@ describe('Bitget Public REST API Endpoints', () => {
       expect(res).toMatchObject(sucessEmptyResponseObject());
     });
 
+    it('should return announcements and a pagination cursor', async () => {
+      const res = await api.getAnnouncements({
+        language: 'en_US',
+        limit: '1',
+      });
+      expect(res).toMatchObject(sucessEmptyResponseObject());
+      expect(res.data.list).toHaveLength(1);
+      expect(res.data.list[0]).toMatchObject({
+        annId: expect.any(String),
+        annType: expect.any(String),
+        annSubType: expect.any(String),
+        createdTime: expect.any(String),
+      });
+      expect(res.data.cursor).toBe(res.data.list[0].annId);
+    });
+
     it('should return orderbook data', async () => {
       const res = await api.getSpotOrderBookDepth({
         symbol: 'BTCUSDT',

@@ -7,8 +7,11 @@
 export interface AnnouncementV2 {
   annId: string;
   annTitle: string;
+  /** @deprecated */
   annDesc: string;
-  cTime: string;
+  annType: string;
+  annSubType: string;
+  createdTime: string;
   language: string;
   annUrl: string;
 }
