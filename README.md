@@ -1,4 +1,4 @@
-# Node.js & Typescript Bitget API SDK
+# Bitget TypeScript, JavaScript & Node.js SDK for V1-V3 REST APIs & WebSockets
 
 [![Build & Test](https://github.com/sieblyio/bitget-api/actions/workflows/e2etests.yml/badge.svg?branch=master)](https://github.com/sieblyio/bitget-api/actions/workflows/e2etests.yml)
 [![npm version](https://img.shields.io/npm/v/bitget-api)][1]
