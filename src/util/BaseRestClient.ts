@@ -481,6 +481,11 @@ export default abstract class BaseRestClient {
 
     for (const key in params) {
       if (typeof params[key] === 'undefined') {
+        if (this.options.strictParamValidation) {
+          throw new Error(
+            `Failed to build API request due to undefined parameter: ${key}`,
+          );
+        }
         delete params[key];
       }
     }
