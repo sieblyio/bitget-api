@@ -1,7 +1,7 @@
 {
   "name": "bitget-api",
   "version": "3.4.1",
-  "description": "Complete Node.js & JavaScript SDK for Bitget V1-V3 REST APIs & WebSockets, with TypeScript & end-to-end tests.",
+  "description": "Complete Bitget TypeScript, JavaScript & Node.js SDK for V1-V3 REST APIs & WebSockets, with full types and end-to-end tests.",
   "scripts": {
     "test": "jest",
     "test:watch": "jest --watch",
