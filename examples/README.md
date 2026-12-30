@@ -33,7 +33,7 @@ There are two approaches to placing orders via the Bitget WebSocket APIs
 
 This integration looks & feels like a REST API client, but uses WebSockets, via the WebsocketClient's sendWSAPIRequest method. It returns promises and has end to end types.
 
-This is the recommended approach to easily start sending orders via an automatically persisted WebSocket connection. A simple example is below, but for a more thorough example, check the example here: [./V3/ws-api-client-trade.ts](./V3/ws-api-client-trade.ts)
+This is the recommended approach to easily start sending orders via an automatically persisted WebSocket connection. A simple example is below, but for a more thorough example, check the example here: [./V3 - UTA/WS-API/ws-api-client-trade.ts](./V3%20-%20UTA/WS-API/ws-api-client-trade.ts)
 
 ```typescript
 import { WebsocketAPIClient } from 'bitget-api';
@@ -80,7 +80,7 @@ start().catch((e) => console.error('Exception in example: '.e));
 
 This is the "raw" integration within the existing WebSocket client. It uses an automatically persisted & authenticated connection to send events through Bitget's WebSocket API. It automatically tracks and connects outgoing requests with incoming responses, and returns promises that resolve/reject when a matching response is received.
 
-Refer to [V3/ws-api-trade-raw.ts](./V3/ws-api-trade-raw.ts) to see an example.
+Refer to [V3 - UTA/WS-API/ws-api-trade-raw.ts](./V3%20-%20UTA/WS-API/ws-api-trade-raw.ts) to see an example.
 
 Note: The WebsocketClient is built around this. For a more user friendly experience, it is recommended to use the WebsocketClient for WS API requests. It uses this method but has the convenience of behaving similar to a REST API (while all communication automatically happens over a persisted WebSocket connection).
 

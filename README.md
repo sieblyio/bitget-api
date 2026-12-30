@@ -316,7 +316,7 @@ There are two approaches to placing orders via the Bitget WebSocket APIs. The re
 
 This integration looks & feels like a REST API client, but uses WebSockets, via the WebsocketClient's sendWSAPIRequest method. It returns promises and has end to end types.
 
-A simple example is below, but for a more thorough example, check the example here: [./examples/V3/ws-api-client-trade.ts](./examples/V3/ws-api-client-trade.ts)
+A simple example is below, but for a more thorough example, check the example here: [./examples/V3 - UTA/WS-API/ws-api-client-trade.ts](./examples/V3%20-%20UTA/WS-API/ws-api-client-trade.ts)
 
 ```typescript
 import { WebsocketAPIClient } from 'bitget-api';
